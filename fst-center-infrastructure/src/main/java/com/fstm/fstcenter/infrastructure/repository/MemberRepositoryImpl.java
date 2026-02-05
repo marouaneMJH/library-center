@@ -6,8 +6,8 @@ import com.fstm.fstcenter.domain.model.Loan;
 import com.fstm.fstcenter.domain.model.Member;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.*;
 
 import java.time.LocalDate;
@@ -23,7 +23,7 @@ import java.util.UUID;
 @ApplicationScoped
 public class MemberRepositoryImpl implements MemberRepository {
 
-    @PersistenceContext
+    @Inject
     private EntityManager em;
 
     @Override

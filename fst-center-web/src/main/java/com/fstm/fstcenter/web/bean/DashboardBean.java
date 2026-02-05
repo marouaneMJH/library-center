@@ -66,7 +66,7 @@ public class DashboardBean implements Serializable {
         return recentOverdueLoans;
     }
 
-    public boolean hasOverdueLoans() {
+    public boolean getHasOverdueLoans() {
         return recentOverdueLoans != null && !recentOverdueLoans.isEmpty();
     }
 }

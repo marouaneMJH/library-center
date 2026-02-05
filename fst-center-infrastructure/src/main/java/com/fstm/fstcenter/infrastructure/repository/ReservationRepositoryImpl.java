@@ -7,8 +7,8 @@ import com.fstm.fstcenter.domain.model.Member;
 import com.fstm.fstcenter.domain.model.Reservation;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.*;
 
 import java.util.ArrayList;
@@ -23,7 +23,7 @@ import java.util.UUID;
 @ApplicationScoped
 public class ReservationRepositoryImpl implements ReservationRepository {
 
-    @PersistenceContext
+    @Inject
     private EntityManager em;
 
     @Override

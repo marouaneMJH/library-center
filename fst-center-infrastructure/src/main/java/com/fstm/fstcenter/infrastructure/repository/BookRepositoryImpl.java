@@ -6,8 +6,8 @@ import com.fstm.fstcenter.domain.model.Book;
 import com.fstm.fstcenter.domain.model.BookCopy;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.*;
 
 import java.util.ArrayList;
@@ -22,7 +22,7 @@ import java.util.UUID;
 @ApplicationScoped
 public class BookRepositoryImpl implements BookRepository {
 
-    @PersistenceContext
+    @Inject
     private EntityManager em;
 
     @Override
