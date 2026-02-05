@@ -1,7 +1,5 @@
 package com.fstm.fstcenter.web.bean;
 
-import com.fstm.fstcenter.application.dto.command.BorrowBookDTO;
-import com.fstm.fstcenter.application.dto.filter.BookCopyFilterDTO;
 import com.fstm.fstcenter.application.dto.filter.BookFilterDTO;
 import com.fstm.fstcenter.application.dto.filter.MemberFilterDTO;
 import com.fstm.fstcenter.application.dto.view.BookCopyViewDTO;
@@ -32,6 +30,10 @@ import java.util.List;
 public class BorrowBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
+    
+    // Constants
+    private static final int LOAN_DURATION_DAYS = 7;
+    private static final int MAX_SEARCH_RESULTS = 10;
 
     @Inject
     private BookService bookService;
@@ -66,62 +68,122 @@ public class BorrowBean implements Serializable {
     }
 
     /**
-     * Search for members.
+     * Search for members based on the search query.
      */
     public void searchMembers() {
         if (memberSearchQuery == null || memberSearchQuery.trim().isEmpty()) {
             memberResults = new ArrayList<>();
+            addMessage(FacesMessage.SEVERITY_WARN, "Search Required", 
+                "Please enter a member name to search.");
             return;
         }
 
-        MemberFilterDTO filter = new MemberFilterDTO();
-        filter.setFullName(memberSearchQuery);
-        filter.setPageSize(10);
-        memberResults = memberService.search(filter);
+        try {
+            MemberFilterDTO filter = new MemberFilterDTO();
+            filter.setFullName(memberSearchQuery);
+            filter.setPageSize(MAX_SEARCH_RESULTS);
+            memberResults = memberService.search(filter);
+            
+            if (memberResults.isEmpty()) {
+                addMessage(FacesMessage.SEVERITY_INFO, "No Results", 
+                    "No members found matching your search.");
+            }
+        } catch (Exception e) {
+            addMessage(FacesMessage.SEVERITY_ERROR, "Search Error", 
+                "An error occurred while searching for members. Please try again.");
+            memberResults = new ArrayList<>();
+        }
     }
 
     /**
      * Select a member and proceed to book selection.
+     * 
+     * @param member the selected member
      */
     public void selectMember(MemberViewDTO member) {
+        if (member == null) {
+            addMessage(FacesMessage.SEVERITY_ERROR, "Error", 
+                "Invalid member selection.");
+            return;
+        }
+        
         selectedMember = member;
         currentStep = 2;
+        
+        // Clear member search data
         memberResults.clear();
         memberSearchQuery = null;
+        
+        addMessage(FacesMessage.SEVERITY_INFO, "Member Selected", 
+            String.format("Selected member: %s", member.getFullName()));
     }
 
     /**
-     * Go back to member selection.
+     * Go back to member selection and clear book-related data.
      */
     public void backToMemberSelection() {
         currentStep = 1;
+        
+        // Clear all book-related data
         selectedBook = null;
         selectedCopy = null;
         availableCopies.clear();
+        bookResults.clear();
+        bookSearchQuery = null;
     }
 
     /**
-     * Search for books.
+     * Search for books based on the search query.
      */
     public void searchBooks() {
         if (bookSearchQuery == null || bookSearchQuery.trim().isEmpty()) {
             bookResults = new ArrayList<>();
+            addMessage(FacesMessage.SEVERITY_WARN, "Search Required", 
+                "Please enter a book title to search.");
             return;
         }
 
-        BookFilterDTO filter = new BookFilterDTO();
-        filter.setTitle(bookSearchQuery);
-        filter.setPageSize(10);
-        bookResults = bookService.search(filter);
+        try {
+            BookFilterDTO filter = new BookFilterDTO();
+            filter.setTitle(bookSearchQuery);
+            filter.setPageSize(MAX_SEARCH_RESULTS);
+            bookResults = bookService.search(filter);
+            
+            if (bookResults.isEmpty()) {
+                addMessage(FacesMessage.SEVERITY_INFO, "No Results", 
+                    "No books found matching your search.");
+            }
+        } catch (Exception e) {
+            addMessage(FacesMessage.SEVERITY_ERROR, "Search Error", 
+                "An error occurred while searching for books. Please try again.");
+            bookResults = new ArrayList<>();
+        }
     }
 
     /**
      * Select a book and load available copies.
+     * Stays on step 2 to show copy selection.
+     * 
+     * @param book the selected book
      */
     public void selectBook(BookViewDTO book) {
+        if (book == null) {
+            addMessage(FacesMessage.SEVERITY_ERROR, "Error", 
+                "Invalid book selection.");
+            return;
+        }
+        
         selectedBook = book;
+        selectedCopy = null; // Clear any previously selected copy
+        bookResults.clear(); // Clear search results
+        bookSearchQuery = null; // Clear search query
+        
         loadAvailableCopies();
-        currentStep = 3;
+        
+        if (!isHasAvailableCopies()) {
+            addMessage(FacesMessage.SEVERITY_WARN, "No Copies Available", 
+                String.format("The book '%s' has no available copies at the moment.", book.getTitle()));
+        }
     }
 
     /**
@@ -133,17 +195,44 @@ public class BorrowBean implements Serializable {
             return;
         }
 
-        BookCopyFilterDTO filter = new BookCopyFilterDTO();
-        filter.setBookId(selectedBook.getId());
-        filter.setStatus(BookCopyFilterDTO.CopyStatus.AVAILABLE);
-        availableCopies = bookCopyService.search(filter);
+        try {
+            availableCopies = bookCopyService.findAvailableByBook(selectedBook.getId());
+        } catch (Exception e) {
+            addMessage(FacesMessage.SEVERITY_ERROR, "Error", 
+                "An error occurred while loading available copies. Please try again.");
+            availableCopies = new ArrayList<>();
+        }
     }
 
     /**
      * Select a copy and proceed to confirmation.
+     * 
+     * @param copy the selected book copy
      */
     public void selectCopy(BookCopyViewDTO copy) {
+        if (copy == null) {
+            addMessage(FacesMessage.SEVERITY_ERROR, "Error", 
+                "Invalid copy selection.");
+            return;
+        }
+        
+        // Validate that the copy belongs to the selected book
+        if (selectedBook == null) {
+            addMessage(FacesMessage.SEVERITY_ERROR, "Error", 
+                "Please select a book first.");
+            return;
+        }
+        
+        // Security check: ensure copy belongs to selected book
+        if (!copy.getBookId().equals(selectedBook.getId())) {
+            addMessage(FacesMessage.SEVERITY_ERROR, "Error", 
+                "Invalid copy selection. The selected copy does not belong to the current book.");
+            return;
+        }
+        
         selectedCopy = copy;
+        addMessage(FacesMessage.SEVERITY_INFO, "Success", 
+            "The book copy selected successfully.");
         currentStep = 3;
     }
 
@@ -157,17 +246,32 @@ public class BorrowBean implements Serializable {
 
     /**
      * Complete the borrow process.
+     * 
+     * @return navigation outcome
      */
     public String completeBorrow() {
         try {
-            if (selectedMember == null || selectedCopy == null) {
-                addMessage(FacesMessage.SEVERITY_ERROR, "Error", 
-                        "Please complete all steps.");
+            // Validate all required data is present
+            if (selectedMember == null) {
+                addMessage(FacesMessage.SEVERITY_ERROR, "Missing Information", 
+                    "Please select a member.");
+                return null;
+            }
+            
+            if (selectedCopy == null) {
+                addMessage(FacesMessage.SEVERITY_ERROR, "Missing Information", 
+                    "Please select a book copy.");
+                return null;
+            }
+            
+            if (selectedBook == null) {
+                addMessage(FacesMessage.SEVERITY_ERROR, "Missing Information", 
+                    "Please select a book.");
                 return null;
             }
 
-            BorrowBookDTO dto = new BorrowBookDTO(selectedMember.getId(), selectedCopy.getId());
-            loanService.borrowBook(dto);
+            // Use borrowSpecificCopy since we have a specific copy selected
+            loanService.borrowSpecificCopy(selectedMember.getId(), selectedCopy.getId());
 
             addMessage(FacesMessage.SEVERITY_INFO, "Success", 
                     String.format("Book '%s' borrowed by %s successfully.", 
@@ -177,20 +281,41 @@ public class BorrowBean implements Serializable {
             resetFlow();
             
             return "/loans.xhtml?faces-redirect=true";
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            addMessage(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage());
+            
+        } catch (IllegalArgumentException e) {
+            addMessage(FacesMessage.SEVERITY_ERROR, "Validation Error", e.getMessage());
+            return null;
+        } catch (IllegalStateException e) {
+            // This might be a concurrent borrowing issue
+            addMessage(FacesMessage.SEVERITY_ERROR, "Borrowing Failed", 
+                "This copy may have just been borrowed by another user. Please select another copy.");
+            // Reload available copies
+            loadAvailableCopies();
+            currentStep = 2;
+            selectedCopy = null;
+            return null;
+        } catch (Exception e) {
+            addMessage(FacesMessage.SEVERITY_ERROR, "Error", 
+                "An unexpected error occurred. Please try again or contact support.");
             return null;
         }
     }
 
     /**
      * Cancel the borrow flow and reset.
+     * 
+     * @return navigation outcome
      */
     public String cancel() {
         resetFlow();
+        addMessage(FacesMessage.SEVERITY_INFO, "Cancelled", 
+            "Borrow operation cancelled.");
         return "/index.xhtml?faces-redirect=true";
     }
 
+    /**
+     * Reset the entire workflow to initial state.
+     */
     private void resetFlow() {
         currentStep = 1;
         memberSearchQuery = null;
@@ -203,6 +328,13 @@ public class BorrowBean implements Serializable {
         selectedCopy = null;
     }
 
+    /**
+     * Add a FacesMessage to the current context.
+     * 
+     * @param severity message severity
+     * @param summary message summary
+     * @param detail message detail
+     */
     private void addMessage(FacesMessage.Severity severity, String summary, String detail) {
         FacesContext.getCurrentInstance().addMessage(null, 
                 new FacesMessage(severity, summary, detail));
@@ -254,19 +386,48 @@ public class BorrowBean implements Serializable {
         return selectedCopy;
     }
 
+    /**
+     * Check if currently on step 1.
+     * 
+     * @return true if on step 1
+     */
     public boolean isStep1() {
         return currentStep == 1;
     }
 
+    /**
+     * Check if currently on step 2.
+     * 
+     * @return true if on step 2
+     */
     public boolean isStep2() {
         return currentStep == 2;
     }
 
+    /**
+     * Check if currently on step 3.
+     * 
+     * @return true if on step 3
+     */
     public boolean isStep3() {
         return currentStep == 3;
     }
 
-    public boolean hasAvailableCopies() {
+    /**
+     * Check if there are available copies for the selected book.
+     * 
+     * @return true if available copies exist
+     */
+    public boolean isHasAvailableCopies() {
         return availableCopies != null && !availableCopies.isEmpty();
+    }
+    
+    /**
+     * Get the loan duration in days.
+     * 
+     * @return loan duration
+     */
+    public int getLoanDurationDays() {
+        return LOAN_DURATION_DAYS;
     }
 }

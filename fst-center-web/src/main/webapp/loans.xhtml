@@ -72,23 +72,15 @@
                                         <tr>
                                             <td>#{loan.memberName}</td>
                                             <td>#{loan.bookTitle}</td>
+                                            <td>#{loan.loanDate}</td>
+                                            <td>#{loan.dueDate}</td>
                                             <td>
-                                                <h:outputText value="#{loan.loanDate}">
-                                                    <f:convertDateTime pattern="yyyy-MM-dd" />
-                                                </h:outputText>
-                                            </td>
-                                            <td>
-                                                <h:outputText value="#{loan.dueDate}">
-                                                    <f:convertDateTime pattern="yyyy-MM-dd" />
-                                                </h:outputText>
-                                            </td>
-                                            <td>
-                                                <h:outputText value="#{loan.returnDate}"
-                                                    rendered="#{loan.returnDate != null}">
-                                                    <f:convertDateTime pattern="yyyy-MM-dd" />
-                                                </h:outputText>
-                                                <span class="text-muted"
-                                                    style="#{loan.returnDate != null ? 'display:none' : ' '}">-</span>
+                                                <ui:fragment rendered="#{loan.returnDate != null}">
+                                                    #{loan.returnDate}
+                                                </ui:fragment>
+                                                <ui:fragment rendered="#{loan.returnDate == null}">
+                                                    <span class="text-muted">-</span>
+                                                </ui:fragment>
                                             </td>
                                             <td>
                                                 <span class="badge #{loanBean.getStatusBadgeClass(loan)}">

@@ -33,8 +33,8 @@
             <property name="hibernate.show_sql" value="true"/>
             <property name="hibernate.format_sql" value="true"/>
             
-            <!-- JPA Schema Generation (more reliable than hbm2ddl.auto) -->
-            <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>
+            <!-- JPA Schema Generation - use 'none' to preserve data, 'validate' to check schema -->
+            <property name="jakarta.persistence.schema-generation.database.action" value="none"/>
 
 
         </properties>

@@ -19,7 +19,7 @@ public class Loan {
     private Member member;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "book_copy_id", nullable = false, unique = true)
+    @JoinColumn(name = "book_copy_id", nullable = false)
     private BookCopy bookCopy;
 
     @Column(nullable = false)
