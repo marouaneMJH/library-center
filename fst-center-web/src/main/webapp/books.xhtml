@@ -37,8 +37,11 @@
                     </div>
                 </div>
                 <div class="form-actions">
-                    <h:commandButton value="#{bookBean.editMode ? 'Update Book' : 'Add Book'}"
-                        action="#{bookBean.editMode ? bookBean.updateBook() : bookBean.createBook()}"
+                    <h:commandButton value="Add Book" action="#{bookBean.createBook}"
+                        rendered="#{not bookBean.editMode}" styleClass="btn btn-primary">
+                        <f:ajax execute="@form" render="@form" />
+                    </h:commandButton>
+                    <h:commandButton value="Update Book" action="#{bookBean.updateBook}" rendered="#{bookBean.editMode}"
                         styleClass="btn btn-primary">
                         <f:ajax execute="@form" render="@form" />
                     </h:commandButton>

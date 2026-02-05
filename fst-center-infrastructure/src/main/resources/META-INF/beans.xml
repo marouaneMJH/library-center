@@ -6,4 +6,8 @@
          https://jakarta.ee/xml/ns/jakartaee/beans_4_0.xsd"
        version="4.0"
        bean-discovery-mode="annotated">
+    
+    <interceptors>
+        <class>com.fstm.fstcenter.infrastructure.persistence.TransactionalInterceptor</class>
+    </interceptors>
 </beans>

@@ -121,6 +121,7 @@ public class BorrowBean implements Serializable {
     public void selectBook(BookViewDTO book) {
         selectedBook = book;
         loadAvailableCopies();
+        currentStep = 3;
     }
 
     /**

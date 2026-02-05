@@ -32,9 +32,12 @@
                     </div>
                 </div>
                 <div class="form-actions">
-                    <h:commandButton value="#{memberBean.editMode ? 'Update Member' : 'Add Member'}"
-                        action="#{memberBean.editMode ? memberBean.updateMember() : memberBean.createMember()}"
-                        styleClass="btn btn-primary">
+                    <h:commandButton value="Add Member" action="#{memberBean.createMember}"
+                        rendered="#{not memberBean.editMode}" styleClass="btn btn-primary">
+                        <f:ajax execute="@form" render="@form" />
+                    </h:commandButton>
+                    <h:commandButton value="Update Member" action="#{memberBean.updateMember}"
+                        rendered="#{memberBean.editMode}" styleClass="btn btn-primary">
                         <f:ajax execute="@form" render="@form" />
                     </h:commandButton>
                     <h:commandButton value="Cancel" action="#{memberBean.cancelEdit}" rendered="#{memberBean.editMode}"

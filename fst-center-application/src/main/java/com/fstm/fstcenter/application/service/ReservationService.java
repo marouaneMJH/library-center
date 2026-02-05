@@ -14,7 +14,7 @@ import com.fstm.fstcenter.domain.model.Reservation;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
+import com.fstm.fstcenter.application.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 

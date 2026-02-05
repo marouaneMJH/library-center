@@ -57,8 +57,8 @@
                                     <thead>
                                         <tr>
                                             <th>Name</th>
-                                            <th>Email</th>
-                                            <th>Membership #</th>
+                                            <th>Legal Number</th>
+                                            <th>Active Loans</th>
                                             <th>Action</th>
                                         </tr>
                                     </thead>
@@ -66,8 +66,8 @@
                                         <ui:repeat value="#{borrowBean.memberResults}" var="member">
                                             <tr>
                                                 <td>#{member.fullName}</td>
-                                                <td>#{member.email}</td>
-                                                <td>#{member.membershipNumber}</td>
+                                                <td>#{member.legalNumber}</td>
+                                                <td>#{member.activeLoansCount}</td>
                                                 <td>
                                                     <h:commandButton value="Select"
                                                         action="#{borrowBean.selectMember(member)}"
@@ -100,7 +100,7 @@
                     <div class="mb-3">
                         <span class="text-muted">Borrowing for:</span>
                         <strong>#{borrowBean.selectedMember.fullName}</strong>
-                        (#{borrowBean.selectedMember.membershipNumber})
+                        (#{borrowBean.selectedMember.legalNumber})
                     </div>
 
                     <div class="form-group">
@@ -170,7 +170,7 @@
                                         <tbody>
                                             <ui:repeat value="#{borrowBean.availableCopies}" var="copy">
                                                 <tr>
-                                                    <td>#{copy.barcode}</td>
+                                                    <td>#{copy.id}</td>
                                                     <td>
                                                         <h:commandButton value="Select This Copy"
                                                             action="#{borrowBean.selectCopy(copy)}"
@@ -204,7 +204,7 @@
                         <div>
                             <span class="text-muted">Member</span>
                             <p><strong>#{borrowBean.selectedMember.fullName}</strong></p>
-                            <p class="text-muted">#{borrowBean.selectedMember.email}</p>
+                            <p class="text-muted">#{borrowBean.selectedMember.legalNumber}</p>
                         </div>
                         <div>
                             <span class="text-muted">Book</span>
@@ -213,7 +213,7 @@
                         </div>
                         <div>
                             <span class="text-muted">Copy</span>
-                            <p><strong>#{borrowBean.selectedCopy.barcode}</strong></p>
+                            <p><strong>#{borrowBean.selectedCopy.id}</strong></p>
                         </div>
                     </div>
 
