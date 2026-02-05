@@ -4,8 +4,8 @@ import com.fstm.fstcenter.application.repository.BookRepository;
 import com.fstm.fstcenter.domain.model.Book;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -13,7 +13,7 @@ import java.util.UUID;
 @ApplicationScoped
 public class BookRepositoryImpl implements BookRepository {
 
-    @PersistenceContext
+    @Inject
     private EntityManager em;
 
     @Override
@@ -34,6 +34,8 @@ public class BookRepositoryImpl implements BookRepository {
 
     @Override
     public void save(Book book) {
+        em.getTransaction().begin();
         em.persist(book);
+        em.getTransaction().commit();
     }
 }

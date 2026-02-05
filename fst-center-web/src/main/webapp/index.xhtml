@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html">
+<h:head>
+    <title>FST Center – Test</title>
+</h:head>
+
+<h:body>
+
+    <h2>Create Book (Smoke Test)</h2>
+
+    <h:form>
+        <h:panelGrid columns="2">
+
+            <h:outputLabel value="ISBN:" />
+            <h:inputText value="#{bookBean.isbn}" />
+
+            <h:outputLabel value="Title:" />
+            <h:inputText value="#{bookBean.title}" />
+
+            <h:outputLabel value="Author:" />
+            <h:inputText value="#{bookBean.author}" />
+
+            <h:outputText />
+            <h:commandButton value="Create" action="#{bookBean.createBook}" />
+
+        </h:panelGrid>
+    </h:form>
+
+</h:body>
+
+</html>
