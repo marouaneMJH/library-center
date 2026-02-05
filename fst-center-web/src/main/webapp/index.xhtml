@@ -1,29 +1,66 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core">
+
 <h:head>
-    <title>FST Center – Test</title>
+    <title>Books – FST Center</title>
 </h:head>
 
 <h:body>
 
-    <h2>Create Book (Smoke Test)</h2>
+    <h2>Books</h2>
 
+    <!-- CREATE BOOK -->
     <h:form>
+        <h3>Add Book</h3>
+
         <h:panelGrid columns="2">
+            <h:outputLabel value="ISBN" />
+            <h:inputText value="#{bookBean.isbn}" required="true" />
 
-            <h:outputLabel value="ISBN:" />
-            <h:inputText value="#{bookBean.isbn}" />
+            <h:outputLabel value="Title" />
+            <h:inputText value="#{bookBean.title}" required="true" />
 
-            <h:outputLabel value="Title:" />
-            <h:inputText value="#{bookBean.title}" />
-
-            <h:outputLabel value="Author:" />
-            <h:inputText value="#{bookBean.author}" />
+            <h:outputLabel value="Author" />
+            <h:inputText value="#{bookBean.author}" required="true" />
 
             <h:outputText />
-            <h:commandButton value="Create" action="#{bookBean.createBook}" />
-
+            <h:commandButton value="Add" action="#{bookBean.createBook}">
+                <f:ajax execute="@form" render="@form bookTable" />
+            </h:commandButton>
         </h:panelGrid>
+    </h:form>
+
+    <hr />
+
+    <!-- LIST BOOKS -->
+    <h:form id="bookTable">
+        <h3>Book List</h3>
+
+        <h:dataTable value="#{bookBean.books}" var="b" border="1">
+
+            <h:column>
+                <f:facet name="header">ISBN</f:facet>
+                #{b.isbn}
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Title</f:facet>
+                #{b.title}
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Author</f:facet>
+                #{b.author}
+            </h:column>
+
+            <h:column>
+                <f:facet name="header">Actions</f:facet>
+                <h:commandButton value="Delete" action="#{bookBean.deleteBook(b.id)}">
+                    <f:ajax render="bookTable" />
+                </h:commandButton>
+            </h:column>
+
+        </h:dataTable>
     </h:form>
 
 </h:body>

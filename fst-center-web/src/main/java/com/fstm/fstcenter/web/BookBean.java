@@ -1,14 +1,21 @@
 package com.fstm.fstcenter.web;
 
 import com.fstm.fstcenter.application.service.BookService;
+import com.fstm.fstcenter.domain.model.Book;
 
-import jakarta.enterprise.context.RequestScoped;
+import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
+import java.io.Serializable;
+import java.util.List;
+import java.util.UUID;
+
 @Named
-@RequestScoped
-public class BookBean {
+@ViewScoped
+public class BookBean implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     @Inject
     private BookService bookService;
@@ -17,36 +24,37 @@ public class BookBean {
     private String title;
     private String author;
 
+    public BookBean() {
+        // Required for CDI proxy
+    }
+
+    public List<Book> getBooks() {
+        return bookService.findAll();
+    }
+
     public void createBook() {
         bookService.createBook(isbn, title, author);
+        clearForm();
+    }
 
-        // reset form (simple UX improvement)
+    public void deleteBook(UUID bookId) {
+        bookService.deleteBook(bookId);
+    }
+
+    private void clearForm() {
         isbn = null;
         title = null;
         author = null;
     }
 
-    public String getIsbn() {
-        return isbn;
-    }
+    // getters / setters
 
-    public void setIsbn(String isbn) {
-        this.isbn = isbn;
-    }
+    public String getIsbn() { return isbn; }
+    public void setIsbn(String isbn) { this.isbn = isbn; }
 
-    public String getTitle() {
-        return title;
-    }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
 
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getAuthor() {
-        return author;
-    }
-
-    public void setAuthor(String author) {
-        this.author = author;
-    }
+    public String getAuthor() { return author; }
+    public void setAuthor(String author) { this.author = author; }
 }

@@ -7,6 +7,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @ApplicationScoped
@@ -39,5 +40,16 @@ public class BookService {
     public Book findById(UUID id) {
         return bookRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Book not found"));
+    }
+
+
+    public List<Book> findAll() {
+        return bookRepository.findAllBooks();
+    }
+
+    @Transactional
+    public void deleteBook(UUID bookId) {
+        Book book = findById(bookId);
+        bookRepository.delete(book);
     }
 }

@@ -7,6 +7,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -38,4 +39,17 @@ public class BookRepositoryImpl implements BookRepository {
         em.persist(book);
         em.getTransaction().commit();
     }
+
+    @Override
+    public List<Book> findAllBooks() {
+        return em.createQuery("select b from Book b", Book.class).getResultList();
+    }
+
+    @Override
+    public void delete(Book book) {
+        em.remove(em.contains(book) ? book : em.merge(book));
+    }
+
+
+    
 }
