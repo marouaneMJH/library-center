@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Loans - FST Library</ui:define>
+
+    <ui:define name="content">
+        <div class="page-header mb-3">
+            <h1>Loans</h1>
+            <p class="text-muted">View and manage book loans</p>
+        </div>
+
+        <h:form id="loanForm">
+            <!-- Quick Filter Buttons -->
+            <div class="d-flex gap-2 mb-3">
+                <h:commandButton value="All Loans" action="#{loanBean.resetFilters}" styleClass="btn btn-secondary">
+                    <f:ajax execute="@form" render="@form" />
+                </h:commandButton>
+                <h:commandButton value="Active" action="#{loanBean.showActiveLoans}" styleClass="btn btn-warning">
+                    <f:ajax execute="@form" render="@form" />
+                </h:commandButton>
+                <h:commandButton value="Overdue" action="#{loanBean.showOverdueLoans}" styleClass="btn btn-danger">
+                    <f:ajax execute="@form" render="@form" />
+                </h:commandButton>
+                <h:commandButton value="Returned" action="#{loanBean.showReturnedLoans}" styleClass="btn btn-success">
+                    <f:ajax execute="@form" render="@form" />
+                </h:commandButton>
+                <h:link outcome="/borrow.xhtml" styleClass="btn btn-primary" style="margin-left: auto;">
+                    + New Loan
+                </h:link>
+            </div>
+
+            <!-- Search/Filter Bar -->
+            <div class="filter-bar">
+                <h:inputText value="#{loanBean.memberNameFilter}" styleClass="form-control"
+                    placeholder="Search by member name...">
+                    <f:ajax event="keyup" render="loanTable pagination" listener="#{loanBean.search}" delay="300" />
+                </h:inputText>
+                <h:inputText value="#{loanBean.bookTitleFilter}" styleClass="form-control"
+                    placeholder="Search by book title...">
+                    <f:ajax event="keyup" render="loanTable pagination" listener="#{loanBean.search}" delay="300" />
+                </h:inputText>
+            </div>
+
+            <!-- Loans Table -->
+            <div class="card">
+                <h:panelGroup id="loanTable">
+                    <ui:fragment rendered="#{empty loanBean.loans}">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📋</div>
+                            <p class="empty-state-message">No loans found</p>
+                        </div>
+                    </ui:fragment>
+
+                    <ui:fragment rendered="#{not empty loanBean.loans}">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Member</th>
+                                        <th>Book</th>
+                                        <th>Borrowed</th>
+                                        <th>Due Date</th>
+                                        <th>Returned</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <ui:repeat value="#{loanBean.loans}" var="loan">
+                                        <tr>
+                                            <td>#{loan.memberName}</td>
+                                            <td>#{loan.bookTitle}</td>
+                                            <td>
+                                                <h:outputText value="#{loan.borrowDate}">
+                                                    <f:convertDateTime pattern="yyyy-MM-dd" />
+                                                </h:outputText>
+                                            </td>
+                                            <td>
+                                                <h:outputText value="#{loan.dueDate}">
+                                                    <f:convertDateTime pattern="yyyy-MM-dd" />
+                                                </h:outputText>
+                                            </td>
+                                            <td>
+                                                <h:outputText value="#{loan.returnDate}"
+                                                    rendered="#{loan.returnDate != null}">
+                                                    <f:convertDateTime pattern="yyyy-MM-dd" />
+                                                </h:outputText>
+                                                <span class="text-muted"
+                                                    style="#{loan.returnDate != null ? 'display:none' : ' '}">-</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge #{loanBean.getStatusBadgeClass(loan)}">
+                                                    #{loanBean.getStatusLabel(loan)}
+                                                </span>
+                                                <ui:fragment rendered="#{loan.overdue}">
+                                                    <span class="badge badge-danger">
+                                                        #{loan.daysOverdue} days
+                                                    </span>
+                                                </ui:fragment>
+                                            </td>
+                                            <td class="table-actions">
+                                                <h:commandButton value="Return" action="#{loanBean.returnBook(loan.id)}"
+                                                    rendered="#{loan.active}" styleClass="btn btn-sm btn-success">
+                                                    <f:ajax execute="@form" render="@form" />
+                                                </h:commandButton>
+                                            </td>
+                                        </tr>
+                                    </ui:repeat>
+                                </tbody>
+                            </table>
+                        </div>
+                    </ui:fragment>
+                </h:panelGroup>
+
+                <!-- Pagination -->
+                <h:panelGroup id="pagination" rendered="#{loanBean.totalCount > 0}">
+                    <div class="pagination">
+                        <span class="pagination-info">#{loanBean.pageInfo}</span>
+                        <div class="pagination-controls">
+                            <h:commandButton value="← Previous" action="#{loanBean.previousPage}"
+                                disabled="#{not loanBean.hasPreviousPage()}" styleClass="btn btn-sm btn-secondary">
+                                <f:ajax execute="@form" render="loanTable pagination" />
+                            </h:commandButton>
+                            <h:commandButton value="Next →" action="#{loanBean.nextPage}"
+                                disabled="#{not loanBean.hasNextPage()}" styleClass="btn btn-sm btn-secondary">
+                                <f:ajax execute="@form" render="loanTable pagination" />
+                            </h:commandButton>
+                        </div>
+                    </div>
+                </h:panelGroup>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>
+
+</html>

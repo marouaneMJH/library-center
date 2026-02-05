@@ -6,6 +6,9 @@ import jakarta.validation.constraints.NotBlank;
 import java.util.Objects;
 import java.util.UUID;
 
+/**
+ * Member entity representing a library member (student or professor).
+ */
 @Entity
 @Table(name = "members")
 public class Member {
@@ -20,7 +23,8 @@ public class Member {
 
     @NotBlank
     @Column(nullable = false, unique = true)
-    private String legalNumber; // Student number, prof number
+    private String legalNumber;
+
     protected Member() {
         // JPA only
     }
@@ -41,6 +45,17 @@ public class Member {
 
     public String legalNumber() {
         return legalNumber;
+    }
+
+    /**
+     * Update member details.
+     * Legal number cannot be changed after creation.
+     */
+    public void updateDetails(String fullName) {
+        if (fullName == null || fullName.isBlank()) {
+            throw new IllegalArgumentException("Full name cannot be blank");
+        }
+        this.fullName = fullName;
     }
 
     @Override

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Books - FST Library</ui:define>
+
+    <ui:define name="content">
+        <div class="page-header mb-3">
+            <h1>Books</h1>
+            <p class="text-muted">Manage library books and catalog</p>
+        </div>
+
+        <h:form id="bookForm">
+            <!-- Add/Edit Book Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        #{bookBean.editMode ? 'Edit Book' : 'Add New Book'}
+                    </h2>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">ISBN</label>
+                        <h:inputText value="#{bookBean.formIsbn}" styleClass="form-control"
+                            placeholder="978-0-13-468599-1" disabled="#{bookBean.editMode}" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Title</label>
+                        <h:inputText value="#{bookBean.formTitle}" styleClass="form-control"
+                            placeholder="Enter book title" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Author</label>
+                        <h:inputText value="#{bookBean.formAuthor}" styleClass="form-control"
+                            placeholder="Enter author name" />
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <h:commandButton value="#{bookBean.editMode ? 'Update Book' : 'Add Book'}"
+                        action="#{bookBean.editMode ? bookBean.updateBook() : bookBean.createBook()}"
+                        styleClass="btn btn-primary">
+                        <f:ajax execute="@form" render="@form" />
+                    </h:commandButton>
+                    <h:commandButton value="Cancel" action="#{bookBean.cancelEdit}" rendered="#{bookBean.editMode}"
+                        styleClass="btn btn-secondary">
+                        <f:ajax execute="@form" render="@form" />
+                    </h:commandButton>
+                </div>
+            </div>
+
+            <!-- Search/Filter Bar -->
+            <div class="filter-bar">
+                <h:inputText value="#{bookBean.searchTitle}" styleClass="form-control" placeholder="Search by title...">
+                    <f:ajax event="keyup" render="bookTable pagination" listener="#{bookBean.search}" delay="300" />
+                </h:inputText>
+                <h:inputText value="#{bookBean.searchAuthor}" styleClass="form-control"
+                    placeholder="Search by author...">
+                    <f:ajax event="keyup" render="bookTable pagination" listener="#{bookBean.search}" delay="300" />
+                </h:inputText>
+                <h:inputText value="#{bookBean.searchIsbn}" styleClass="form-control" placeholder="Search by ISBN...">
+                    <f:ajax event="keyup" render="bookTable pagination" listener="#{bookBean.search}" delay="300" />
+                </h:inputText>
+                <h:commandButton value="Reset" action="#{bookBean.resetFilters}" styleClass="btn btn-secondary">
+                    <f:ajax execute="@form" render="@form" />
+                </h:commandButton>
+            </div>
+
+            <!-- Books Table -->
+            <div class="card">
+                <h:panelGroup id="bookTable">
+                    <ui:fragment rendered="#{empty bookBean.books}">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📚</div>
+                            <p class="empty-state-message">No books found</p>
+                        </div>
+                    </ui:fragment>
+
+                    <ui:fragment rendered="#{not empty bookBean.books}">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>ISBN</th>
+                                        <th>Title</th>
+                                        <th>Author</th>
+                                        <th>Copies</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <ui:repeat value="#{bookBean.books}" var="book">
+                                        <tr>
+                                            <td>#{book.isbn}</td>
+                                            <td>
+                                                <h:link outcome="/book-details.xhtml" styleClass="text-primary">
+                                                    <f:param name="id" value="#{book.id}" />
+                                                    #{book.title}
+                                                </h:link>
+                                            </td>
+                                            <td>#{book.author}</td>
+                                            <td>
+                                                <span class="badge badge-success">
+                                                    #{book.availableCopies} available
+                                                </span>
+                                                /
+                                                <span class="badge badge-secondary">
+                                                    #{book.totalCopies} total
+                                                </span>
+                                            </td>
+                                            <td class="table-actions">
+                                                <h:commandButton value="Edit" action="#{bookBean.prepareEdit(book)}"
+                                                    styleClass="btn btn-sm btn-secondary">
+                                                    <f:ajax execute="@form" render="@form" />
+                                                </h:commandButton>
+                                                <h:commandButton value="Delete" action="#{bookBean.deleteBook(book.id)}"
+                                                    styleClass="btn btn-sm btn-danger"
+                                                    onclick="return confirm('Are you sure?')">
+                                                    <f:ajax execute="@form" render="@form" />
+                                                </h:commandButton>
+                                            </td>
+                                        </tr>
+                                    </ui:repeat>
+                                </tbody>
+                            </table>
+                        </div>
+                    </ui:fragment>
+                </h:panelGroup>
+
+                <!-- Pagination -->
+                <h:panelGroup id="pagination" rendered="#{bookBean.totalCount > 0}">
+                    <div class="pagination">
+                        <span class="pagination-info">#{bookBean.pageInfo}</span>
+                        <div class="pagination-controls">
+                            <h:commandButton value="← Previous" action="#{bookBean.previousPage}"
+                                disabled="#{not bookBean.hasPreviousPage()}" styleClass="btn btn-sm btn-secondary">
+                                <f:ajax execute="@form" render="bookTable pagination" />
+                            </h:commandButton>
+                            <h:commandButton value="Next →" action="#{bookBean.nextPage}"
+                                disabled="#{not bookBean.hasNextPage()}" styleClass="btn btn-sm btn-secondary">
+                                <f:ajax execute="@form" render="bookTable pagination" />
+                            </h:commandButton>
+                        </div>
+                    </div>
+                </h:panelGroup>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>
+
+</html>

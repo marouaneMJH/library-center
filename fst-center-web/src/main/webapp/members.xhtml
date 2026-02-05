@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Members - FST Library</ui:define>
+
+    <ui:define name="content">
+        <div class="page-header mb-3">
+            <h1>Members</h1>
+            <p class="text-muted">Manage library members</p>
+        </div>
+
+        <h:form id="memberForm">
+            <!-- Add/Edit Member Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        #{memberBean.editMode ? 'Edit Member' : 'Add New Member'}
+                    </h2>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <h:inputText value="#{memberBean.formFullName}" styleClass="form-control"
+                            placeholder="Enter full name" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Legal Number / ID</label>
+                        <h:inputText value="#{memberBean.formLegalNumber}" styleClass="form-control"
+                            placeholder="National ID or Student ID" disabled="#{memberBean.editMode}" />
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <h:commandButton value="#{memberBean.editMode ? 'Update Member' : 'Add Member'}"
+                        action="#{memberBean.editMode ? memberBean.updateMember() : memberBean.createMember()}"
+                        styleClass="btn btn-primary">
+                        <f:ajax execute="@form" render="@form" />
+                    </h:commandButton>
+                    <h:commandButton value="Cancel" action="#{memberBean.cancelEdit}" rendered="#{memberBean.editMode}"
+                        styleClass="btn btn-secondary">
+                        <f:ajax execute="@form" render="@form" />
+                    </h:commandButton>
+                </div>
+            </div>
+
+            <!-- Search/Filter Bar -->
+            <div class="filter-bar">
+                <h:inputText value="#{memberBean.searchName}" styleClass="form-control" placeholder="Search by name...">
+                    <f:ajax event="keyup" render="memberTable pagination" listener="#{memberBean.search}" delay="300" />
+                </h:inputText>
+                <h:inputText value="#{memberBean.searchLegalNumber}" styleClass="form-control"
+                    placeholder="Search by legal number...">
+                    <f:ajax event="keyup" render="memberTable pagination" listener="#{memberBean.search}" delay="300" />
+                </h:inputText>
+                <h:commandButton value="With Active Loans" action="#{memberBean.filterByActiveLoans}"
+                    styleClass="btn btn-warning">
+                    <f:ajax execute="@form" render="@form" />
+                </h:commandButton>
+                <h:commandButton value="Reset" action="#{memberBean.resetFilters}" styleClass="btn btn-secondary">
+                    <f:ajax execute="@form" render="@form" />
+                </h:commandButton>
+            </div>
+
+            <!-- Members Table -->
+            <div class="card">
+                <h:panelGroup id="memberTable">
+                    <ui:fragment rendered="#{empty memberBean.members}">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">👤</div>
+                            <p class="empty-state-message">No members found</p>
+                        </div>
+                    </ui:fragment>
+
+                    <ui:fragment rendered="#{not empty memberBean.members}">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Legal Number</th>
+                                        <th>Full Name</th>
+                                        <th>Active Loans</th>
+                                        <th>Overdue</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <ui:repeat value="#{memberBean.members}" var="member">
+                                        <tr>
+                                            <td>
+                                                <code>#{member.legalNumber}</code>
+                                            </td>
+                                            <td>#{member.fullName}</td>
+                                            <td>
+                                                <span
+                                                    class="badge #{member.activeLoansCount > 0 ? 'badge-warning' : 'badge-success'}">
+                                                    #{member.activeLoansCount}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span
+                                                    class="badge #{member.overdueLoansCount > 0 ? 'badge-danger' : 'badge-secondary'}">
+                                                    #{member.overdueLoansCount}
+                                                </span>
+                                            </td>
+                                            <td class="table-actions">
+                                                <h:commandButton value="Edit" action="#{memberBean.prepareEdit(member)}"
+                                                    styleClass="btn btn-sm btn-secondary">
+                                                    <f:ajax execute="@form" render="@form" />
+                                                </h:commandButton>
+                                                <h:commandButton value="Delete"
+                                                    action="#{memberBean.deleteMember(member.id)}"
+                                                    styleClass="btn btn-sm btn-danger"
+                                                    onclick="return confirm('Are you sure?')">
+                                                    <f:ajax execute="@form" render="@form" />
+                                                </h:commandButton>
+                                            </td>
+                                        </tr>
+                                    </ui:repeat>
+                                </tbody>
+                            </table>
+                        </div>
+                    </ui:fragment>
+                </h:panelGroup>
+
+                <!-- Pagination -->
+                <h:panelGroup id="pagination" rendered="#{memberBean.totalCount > 0}">
+                    <div class="pagination">
+                        <span class="pagination-info">#{memberBean.pageInfo}</span>
+                        <div class="pagination-controls">
+                            <h:commandButton value="← Previous" action="#{memberBean.previousPage}"
+                                disabled="#{not memberBean.hasPreviousPage()}" styleClass="btn btn-sm btn-secondary">
+                                <f:ajax execute="@form" render="memberTable pagination" />
+                            </h:commandButton>
+                            <h:commandButton value="Next →" action="#{memberBean.nextPage}"
+                                disabled="#{not memberBean.hasNextPage()}" styleClass="btn btn-sm btn-secondary">
+                                <f:ajax execute="@form" render="memberTable pagination" />
+                            </h:commandButton>
+                        </div>
+                    </div>
+                </h:panelGroup>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>
+
+</html>

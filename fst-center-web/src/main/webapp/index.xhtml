@@ -1,68 +1,107 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets">
 
-<h:head>
-    <title>Books – FST Center</title>
-</h:head>
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Dashboard - FST Library</ui:define>
 
-<h:body>
+    <ui:define name="content">
+        <div class="page-header mb-3">
+            <h1>Dashboard</h1>
+            <p class="text-muted">Library overview and statistics</p>
+        </div>
 
-    <h2>Books</h2>
+        <!-- Statistics Grid -->
+        <div class="stats-grid">
+            <div class="stat-card info">
+                <span class="stat-value">#{dashboardBean.stats.totalBooks}</span>
+                <span class="stat-label">Total Books</span>
+            </div>
+            <div class="stat-card success">
+                <span class="stat-value">#{dashboardBean.stats.availableCopies}</span>
+                <span class="stat-label">Available Copies</span>
+            </div>
+            <div class="stat-card warning">
+                <span class="stat-value">#{dashboardBean.stats.activeLoans}</span>
+                <span class="stat-label">Active Loans</span>
+            </div>
+            <div class="stat-card danger">
+                <span class="stat-value">#{dashboardBean.stats.overdueLoans}</span>
+                <span class="stat-label">Overdue Loans</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">#{dashboardBean.stats.totalMembers}</span>
+                <span class="stat-label">Total Members</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">#{dashboardBean.stats.pendingReservations}</span>
+                <span class="stat-label">Pending Reservations</span>
+            </div>
+        </div>
 
-    <!-- CREATE BOOK -->
-    <h:form>
-        <h3>Add Book</h3>
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Quick Actions</h2>
+            </div>
+            <div class="d-flex gap-2">
+                <h:link outcome="/borrow.xhtml" styleClass="btn btn-primary">
+                    + New Loan
+                </h:link>
+                <h:link outcome="/books.xhtml" styleClass="btn btn-secondary">
+                    Manage Books
+                </h:link>
+                <h:link outcome="/members.xhtml" styleClass="btn btn-secondary">
+                    Manage Members
+                </h:link>
+                <h:link outcome="/loans.xhtml" styleClass="btn btn-secondary">
+                    View Loans
+                </h:link>
+            </div>
+        </div>
 
-        <h:panelGrid columns="2">
-            <h:outputLabel value="ISBN" />
-            <h:inputText value="#{bookBean.isbn}" required="true" />
-
-            <h:outputLabel value="Title" />
-            <h:inputText value="#{bookBean.title}" required="true" />
-
-            <h:outputLabel value="Author" />
-            <h:inputText value="#{bookBean.author}" required="true" />
-
-            <h:outputText />
-            <h:commandButton value="Add" action="#{bookBean.createBook}">
-                <f:ajax execute="@form" render="@form bookTable" />
-            </h:commandButton>
-        </h:panelGrid>
-    </h:form>
-
-    <hr />
-
-    <!-- LIST BOOKS -->
-    <h:form id="bookTable">
-        <h3>Book List</h3>
-
-        <h:dataTable value="#{bookBean.books}" var="b" border="1">
-
-            <h:column>
-                <f:facet name="header">ISBN</f:facet>
-                #{b.isbn}
-            </h:column>
-
-            <h:column>
-                <f:facet name="header">Title</f:facet>
-                #{b.title}
-            </h:column>
-
-            <h:column>
-                <f:facet name="header">Author</f:facet>
-                #{b.author}
-            </h:column>
-
-            <h:column>
-                <f:facet name="header">Actions</f:facet>
-                <h:commandButton value="Delete" action="#{bookBean.deleteBook(b.id)}">
-                    <f:ajax render="bookTable" />
-                </h:commandButton>
-            </h:column>
-
-        </h:dataTable>
-    </h:form>
-
-</h:body>
+        <!-- Overdue Loans Alert -->
+        <ui:fragment rendered="#{dashboardBean.hasOverdueLoans}">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title text-danger">⚠️ Overdue Loans</h2>
+                    <h:link outcome="/loans.xhtml" styleClass="btn btn-sm btn-outline">
+                        View All
+                    </h:link>
+                </div>
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Book</th>
+                                <th>Due Date</th>
+                                <th>Days Overdue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ui:repeat value="#{dashboardBean.recentOverdueLoans}" var="loan">
+                                <tr>
+                                    <td>#{loan.memberName}</td>
+                                    <td>#{loan.bookTitle}</td>
+                                    <td>
+                                        <h:outputText value="#{loan.dueDate}">
+                                            <f:convertDateTime pattern="yyyy-MM-dd" />
+                                        </h:outputText>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-danger">
+                                            #{loan.daysOverdue} days
+                                        </span>
+                                    </td>
+                                </tr>
+                            </ui:repeat>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </ui:fragment>
+    </ui:define>
+</ui:composition>
 
 </html>

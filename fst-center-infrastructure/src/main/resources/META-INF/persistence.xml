@@ -18,6 +18,7 @@
         <class>com.fstm.fstcenter.domain.model.BookCopy</class>
         <class>com.fstm.fstcenter.domain.model.Member</class>
         <class>com.fstm.fstcenter.domain.model.Loan</class>
+        <class>com.fstm.fstcenter.domain.model.Reservation</class>
 
         <properties>
 

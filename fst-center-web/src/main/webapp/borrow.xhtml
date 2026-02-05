@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Borrow Book - FST Library</ui:define>
+
+    <ui:define name="content">
+        <div class="page-header mb-3">
+            <h1>Borrow a Book</h1>
+            <p class="text-muted">Complete the steps to borrow a book</p>
+        </div>
+
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <div
+                class="step #{borrowBean.step1 or borrowBean.step2 or borrowBean.step3 ? (borrowBean.step1 ? 'active' : 'completed') : ''}">
+                <span class="step-number">1</span>
+                <span class="step-label">Select Member</span>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step #{borrowBean.step2 ? 'active' : ''} #{borrowBean.step3 ? 'completed' : ''}">
+                <span class="step-number">2</span>
+                <span class="step-label">Select Book</span>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step #{borrowBean.step3 ? 'active' : ''}">
+                <span class="step-number">3</span>
+                <span class="step-label">Confirm</span>
+            </div>
+        </div>
+
+        <h:form id="borrowForm">
+            <!-- Step 1: Select Member -->
+            <h:panelGroup id="step1" rendered="#{borrowBean.step1}">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Step 1: Select Member</h2>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Search for a member</label>
+                        <div class="d-flex gap-2">
+                            <h:inputText value="#{borrowBean.memberSearchQuery}" styleClass="form-control"
+                                placeholder="Type member name to search..." />
+                            <h:commandButton value="Search" action="#{borrowBean.searchMembers}"
+                                styleClass="btn btn-primary">
+                                <f:ajax execute="@form" render="memberResults" />
+                            </h:commandButton>
+                        </div>
+                    </div>
+
+                    <h:panelGroup id="memberResults">
+                        <ui:fragment rendered="#{not empty borrowBean.memberResults}">
+                            <div class="table-container mt-3">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Membership #</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <ui:repeat value="#{borrowBean.memberResults}" var="member">
+                                            <tr>
+                                                <td>#{member.fullName}</td>
+                                                <td>#{member.email}</td>
+                                                <td>#{member.membershipNumber}</td>
+                                                <td>
+                                                    <h:commandButton value="Select"
+                                                        action="#{borrowBean.selectMember(member)}"
+                                                        styleClass="btn btn-sm btn-primary">
+                                                        <f:ajax execute="@form" render="@form" />
+                                                    </h:commandButton>
+                                                </td>
+                                            </tr>
+                                        </ui:repeat>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </ui:fragment>
+                    </h:panelGroup>
+                </div>
+            </h:panelGroup>
+
+            <!-- Step 2: Select Book -->
+            <h:panelGroup id="step2" rendered="#{borrowBean.step2}">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Step 2: Select Book</h2>
+                        <h:commandButton value="← Back" action="#{borrowBean.backToMemberSelection}"
+                            styleClass="btn btn-sm btn-secondary">
+                            <f:ajax execute="@form" render="@form" />
+                        </h:commandButton>
+                    </div>
+
+                    <!-- Selected Member Info -->
+                    <div class="mb-3">
+                        <span class="text-muted">Borrowing for:</span>
+                        <strong>#{borrowBean.selectedMember.fullName}</strong>
+                        (#{borrowBean.selectedMember.membershipNumber})
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Search for a book</label>
+                        <div class="d-flex gap-2">
+                            <h:inputText value="#{borrowBean.bookSearchQuery}" styleClass="form-control"
+                                placeholder="Type book title to search..." />
+                            <h:commandButton value="Search" action="#{borrowBean.searchBooks}"
+                                styleClass="btn btn-primary">
+                                <f:ajax execute="@form" render="bookResults" />
+                            </h:commandButton>
+                        </div>
+                    </div>
+
+                    <h:panelGroup id="bookResults">
+                        <ui:fragment rendered="#{not empty borrowBean.bookResults}">
+                            <div class="table-container mt-3">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Title</th>
+                                            <th>Author</th>
+                                            <th>Available</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <ui:repeat value="#{borrowBean.bookResults}" var="book">
+                                            <tr>
+                                                <td>#{book.title}</td>
+                                                <td>#{book.author}</td>
+                                                <td>
+                                                    <span
+                                                        class="badge #{book.availableCopies > 0 ? 'badge-success' : 'badge-danger'}">
+                                                        #{book.availableCopies} / #{book.totalCopies}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <h:commandButton value="Select"
+                                                        action="#{borrowBean.selectBook(book)}"
+                                                        disabled="#{book.availableCopies == 0}"
+                                                        styleClass="btn btn-sm btn-primary">
+                                                        <f:ajax execute="@form" render="copySelection" />
+                                                    </h:commandButton>
+                                                </td>
+                                            </tr>
+                                        </ui:repeat>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </ui:fragment>
+                    </h:panelGroup>
+
+                    <!-- Copy Selection -->
+                    <h:panelGroup id="copySelection">
+                        <ui:fragment rendered="#{borrowBean.selectedBook != null and borrowBean.hasAvailableCopies}">
+                            <div class="card mt-3" style="background: var(--bg-main);">
+                                <h3 class="mb-2">Available Copies of "#{borrowBean.selectedBook.title}"</h3>
+                                <div class="table-container">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>Barcode</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <ui:repeat value="#{borrowBean.availableCopies}" var="copy">
+                                                <tr>
+                                                    <td>#{copy.barcode}</td>
+                                                    <td>
+                                                        <h:commandButton value="Select This Copy"
+                                                            action="#{borrowBean.selectCopy(copy)}"
+                                                            styleClass="btn btn-sm btn-success">
+                                                            <f:ajax execute="@form" render="@form" />
+                                                        </h:commandButton>
+                                                    </td>
+                                                </tr>
+                                            </ui:repeat>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </ui:fragment>
+                    </h:panelGroup>
+                </div>
+            </h:panelGroup>
+
+            <!-- Step 3: Confirm -->
+            <h:panelGroup id="step3" rendered="#{borrowBean.step3}">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Step 3: Confirm Loan</h2>
+                        <h:commandButton value="← Back" action="#{borrowBean.backToBookSelection}"
+                            styleClass="btn btn-sm btn-secondary">
+                            <f:ajax execute="@form" render="@form" />
+                        </h:commandButton>
+                    </div>
+
+                    <div class="form-row">
+                        <div>
+                            <span class="text-muted">Member</span>
+                            <p><strong>#{borrowBean.selectedMember.fullName}</strong></p>
+                            <p class="text-muted">#{borrowBean.selectedMember.email}</p>
+                        </div>
+                        <div>
+                            <span class="text-muted">Book</span>
+                            <p><strong>#{borrowBean.selectedBook.title}</strong></p>
+                            <p class="text-muted">by #{borrowBean.selectedBook.author}</p>
+                        </div>
+                        <div>
+                            <span class="text-muted">Copy</span>
+                            <p><strong>#{borrowBean.selectedCopy.barcode}</strong></p>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <p class="text-muted">
+                            The book will be due in 7 days from today.
+                        </p>
+                    </div>
+
+                    <div class="form-actions">
+                        <h:commandButton value="Confirm Loan" action="#{borrowBean.completeBorrow}"
+                            styleClass="btn btn-lg btn-success" />
+                        <h:commandButton value="Cancel" action="#{borrowBean.cancel}"
+                            styleClass="btn btn-lg btn-secondary" />
+                    </div>
+                </div>
+            </h:panelGroup>
+        </h:form>
+    </ui:define>
+</ui:composition>
+
+</html>

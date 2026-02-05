@@ -53,6 +53,21 @@ public class Book {
         return author;
     }
 
+    /**
+     * Update book details.
+     * ISBN cannot be changed after creation.
+     */
+    public void updateDetails(String title, String author) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Title cannot be blank");
+        }
+        if (author == null || author.isBlank()) {
+            throw new IllegalArgumentException("Author cannot be blank");
+        }
+        this.title = title;
+        this.author = author;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
