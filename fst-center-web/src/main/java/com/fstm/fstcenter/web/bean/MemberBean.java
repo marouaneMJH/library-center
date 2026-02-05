@@ -48,6 +48,7 @@ public class MemberBean implements Serializable {
     private String formLegalNumber;
     private UUID editingMemberId;
     private boolean editMode;
+    private boolean showModal;
 
     // Selected member for details
     private MemberViewDTO selectedMember;
@@ -122,6 +123,14 @@ public class MemberBean implements Serializable {
     }
 
     /**
+     * Open modal to create a new member.
+     */
+    public void prepareCreate() {
+        clearForm();
+        showModal = true;
+    }
+
+    /**
      * Prepare form for editing a member.
      */
     public void prepareEdit(MemberViewDTO member) {
@@ -129,6 +138,7 @@ public class MemberBean implements Serializable {
         formFullName = member.getFullName();
         formLegalNumber = member.getLegalNumber();
         editMode = true;
+        showModal = true;
     }
 
     /**
@@ -207,6 +217,7 @@ public class MemberBean implements Serializable {
         formLegalNumber = null;
         editingMemberId = null;
         editMode = false;
+        showModal = false;
     }
 
     private void addMessage(FacesMessage.Severity severity, String summary, String detail) {
@@ -262,6 +273,14 @@ public class MemberBean implements Serializable {
 
     public boolean isEditMode() {
         return editMode;
+    }
+
+    public boolean isShowModal() {
+        return showModal;
+    }
+
+    public void setShowModal(boolean showModal) {
+        this.showModal = showModal;
     }
 
     public MemberViewDTO getSelectedMember() {

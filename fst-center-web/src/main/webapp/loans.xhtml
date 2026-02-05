@@ -6,39 +6,37 @@
     <ui:define name="title">Loans - FST Library</ui:define>
 
     <ui:define name="content">
-        <div class="page-header mb-3">
-            <h1>Loans</h1>
-            <p class="text-muted">View and manage book loans</p>
+        <div class="page-header mb-3 d-flex justify-between align-center">
+            <div>
+                <h1>Loans</h1>
+                <p class="text-muted">View and manage book loans</p>
+            </div>
+            <h:link outcome="/borrow.xhtml" styleClass="btn btn-primary">
+                + New Loan
+            </h:link>
         </div>
 
         <h:form id="loanForm">
             <!-- Quick Filter Buttons -->
-            <div class="d-flex gap-2 mb-3">
-                <h:commandButton value="All Loans" action="#{loanBean.resetFilters}" styleClass="btn btn-secondary">
+            <div class="d-flex gap-2 mb-3 flex-wrap">
+                <h:commandButton value="All Loans" action="#{loanBean.resetFilters}" styleClass="btn btn-ghost">
                     <f:ajax execute="@form" render="@form" />
                 </h:commandButton>
-                <h:commandButton value="Active" action="#{loanBean.showActiveLoans}" styleClass="btn btn-warning">
+                <h:commandButton value="Active" action="#{loanBean.showActiveLoans}" styleClass="btn btn-ghost">
                     <f:ajax execute="@form" render="@form" />
                 </h:commandButton>
-                <h:commandButton value="Overdue" action="#{loanBean.showOverdueLoans}" styleClass="btn btn-danger">
+                <h:commandButton value="Overdue" action="#{loanBean.showOverdueLoans}" styleClass="btn btn-ghost">
                     <f:ajax execute="@form" render="@form" />
                 </h:commandButton>
-                <h:commandButton value="Returned" action="#{loanBean.showReturnedLoans}" styleClass="btn btn-success">
+                <h:commandButton value="Returned" action="#{loanBean.showReturnedLoans}" styleClass="btn btn-ghost">
                     <f:ajax execute="@form" render="@form" />
                 </h:commandButton>
-                <h:link outcome="/borrow.xhtml" styleClass="btn btn-primary" style="margin-left: auto;">
-                    + New Loan
-                </h:link>
             </div>
 
-            <!-- Search/Filter Bar -->
+            <!-- Search Bar -->
             <div class="filter-bar">
                 <h:inputText value="#{loanBean.memberNameFilter}" styleClass="form-control"
-                    placeholder="Search by member name...">
-                    <f:ajax event="keyup" render="loanTable pagination" listener="#{loanBean.search}" delay="300" />
-                </h:inputText>
-                <h:inputText value="#{loanBean.bookTitleFilter}" styleClass="form-control"
-                    placeholder="Search by book title...">
+                    placeholder="Search by member or book title...">
                     <f:ajax event="keyup" render="loanTable pagination" listener="#{loanBean.search}" delay="300" />
                 </h:inputText>
             </div>
@@ -112,11 +110,11 @@
                         <span class="pagination-info">#{loanBean.pageInfo}</span>
                         <div class="pagination-controls">
                             <h:commandButton value="← Previous" action="#{loanBean.previousPage}"
-                                disabled="#{not loanBean.hasPreviousPage()}" styleClass="btn btn-sm btn-secondary">
+                                disabled="#{not loanBean.hasPreviousPage()}" styleClass="btn btn-sm btn-ghost">
                                 <f:ajax execute="@form" render="loanTable pagination" />
                             </h:commandButton>
                             <h:commandButton value="Next →" action="#{loanBean.nextPage}"
-                                disabled="#{not loanBean.hasNextPage()}" styleClass="btn btn-sm btn-secondary">
+                                disabled="#{not loanBean.hasNextPage()}" styleClass="btn btn-sm btn-ghost">
                                 <f:ajax execute="@form" render="loanTable pagination" />
                             </h:commandButton>
                         </div>

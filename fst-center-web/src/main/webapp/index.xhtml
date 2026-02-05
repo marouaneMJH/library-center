@@ -14,26 +14,32 @@
         <!-- Statistics Grid -->
         <div class="stats-grid">
             <div class="stat-card info">
+                <span class="stat-icon">📖</span>
                 <span class="stat-value">#{dashboardBean.stats.totalBooks}</span>
                 <span class="stat-label">Total Books</span>
             </div>
             <div class="stat-card success">
+                <span class="stat-icon">✅</span>
                 <span class="stat-value">#{dashboardBean.stats.availableCopies}</span>
                 <span class="stat-label">Available Copies</span>
             </div>
             <div class="stat-card warning">
+                <span class="stat-icon">📤</span>
                 <span class="stat-value">#{dashboardBean.stats.activeLoans}</span>
                 <span class="stat-label">Active Loans</span>
             </div>
             <div class="stat-card danger">
+                <span class="stat-icon">⏰</span>
                 <span class="stat-value">#{dashboardBean.stats.overdueLoans}</span>
                 <span class="stat-label">Overdue Loans</span>
             </div>
             <div class="stat-card">
+                <span class="stat-icon">👥</span>
                 <span class="stat-value">#{dashboardBean.stats.totalMembers}</span>
                 <span class="stat-label">Total Members</span>
             </div>
             <div class="stat-card">
+                <span class="stat-icon">📋</span>
                 <span class="stat-value">#{dashboardBean.stats.pendingReservations}</span>
                 <span class="stat-label">Pending Reservations</span>
             </div>
@@ -44,7 +50,7 @@
             <div class="card-header">
                 <h2 class="card-title">Quick Actions</h2>
             </div>
-            <div class="d-flex gap-2">
+            <div class="d-flex gap-2 flex-wrap">
                 <h:link outcome="/borrow.xhtml" styleClass="btn btn-primary">
                     + New Loan
                 </h:link>
@@ -65,8 +71,8 @@
             <div class="card">
                 <div class="card-header">
                     <h2 class="card-title text-danger">⚠️ Overdue Loans</h2>
-                    <h:link outcome="/loans.xhtml" styleClass="btn btn-sm btn-outline">
-                        View All
+                    <h:link outcome="/loans.xhtml" styleClass="btn btn-sm btn-ghost">
+                        View All →
                     </h:link>
                 </div>
                 <div class="table-container">
@@ -84,11 +90,7 @@
                                 <tr>
                                     <td>#{loan.memberName}</td>
                                     <td>#{loan.bookTitle}</td>
-                                    <td>
-                                        <h:outputText value="#{loan.dueDate}">
-                                            <f:convertDateTime pattern="yyyy-MM-dd" />
-                                        </h:outputText>
-                                    </td>
+                                    <td>#{loan.dueDate}</td>
                                     <td>
                                         <span class="badge badge-danger">
                                             #{loan.daysOverdue} days

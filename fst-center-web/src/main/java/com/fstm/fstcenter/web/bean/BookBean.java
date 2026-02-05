@@ -49,6 +49,7 @@ public class BookBean implements Serializable {
     private String formAuthor;
     private UUID editingBookId;
     private boolean editMode;
+    private boolean showModal;
 
     // Selected book for details view
     private BookViewDTO selectedBook;
@@ -130,6 +131,14 @@ public class BookBean implements Serializable {
     }
 
     /**
+     * Open modal to create a new book.
+     */
+    public void prepareCreate() {
+        clearForm();
+        showModal = true;
+    }
+
+    /**
      * Prepare form for editing a book.
      */
     public void prepareEdit(BookViewDTO book) {
@@ -138,6 +147,7 @@ public class BookBean implements Serializable {
         formTitle = book.getTitle();
         formAuthor = book.getAuthor();
         editMode = true;
+        showModal = true;
     }
 
     /**
@@ -208,6 +218,7 @@ public class BookBean implements Serializable {
         formAuthor = null;
         editingBookId = null;
         editMode = false;
+        showModal = false;
     }
 
     private void addMessage(FacesMessage.Severity severity, String summary, String detail) {
@@ -271,6 +282,14 @@ public class BookBean implements Serializable {
 
     public boolean isEditMode() {
         return editMode;
+    }
+
+    public boolean isShowModal() {
+        return showModal;
+    }
+
+    public void setShowModal(boolean showModal) {
+        this.showModal = showModal;
     }
 
     public BookViewDTO getSelectedBook() {
