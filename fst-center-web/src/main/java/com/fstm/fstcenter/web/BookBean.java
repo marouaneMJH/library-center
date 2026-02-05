@@ -1,7 +1,6 @@
 package com.fstm.fstcenter.web;
 
-import com.fstm.fstcenter.application.repository.BookRepository;
-import com.fstm.fstcenter.domain.model.Book;
+import com.fstm.fstcenter.application.service.BookService;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -12,15 +11,19 @@ import jakarta.inject.Named;
 public class BookBean {
 
     @Inject
-    private BookRepository bookRepository;
+    private BookService bookService;
 
     private String isbn;
     private String title;
     private String author;
 
     public void createBook() {
-        Book book = new Book(isbn, title, author);
-        bookRepository.save(book);
+        bookService.createBook(isbn, title, author);
+
+        // reset form (simple UX improvement)
+        isbn = null;
+        title = null;
+        author = null;
     }
 
     public String getIsbn() {
