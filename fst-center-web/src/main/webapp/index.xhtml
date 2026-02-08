@@ -14,32 +14,26 @@
         <!-- Statistics Grid -->
         <div class="stats-grid">
             <div class="stat-card info">
-                <span class="stat-icon">📖</span>
                 <span class="stat-value">#{dashboardBean.stats.totalBooks}</span>
                 <span class="stat-label">Total Books</span>
             </div>
             <div class="stat-card success">
-                <span class="stat-icon">✅</span>
                 <span class="stat-value">#{dashboardBean.stats.availableCopies}</span>
                 <span class="stat-label">Available Copies</span>
             </div>
             <div class="stat-card warning">
-                <span class="stat-icon">📤</span>
                 <span class="stat-value">#{dashboardBean.stats.activeLoans}</span>
                 <span class="stat-label">Active Loans</span>
             </div>
             <div class="stat-card danger">
-                <span class="stat-icon">⏰</span>
                 <span class="stat-value">#{dashboardBean.stats.overdueLoans}</span>
                 <span class="stat-label">Overdue Loans</span>
             </div>
             <div class="stat-card">
-                <span class="stat-icon">👥</span>
                 <span class="stat-value">#{dashboardBean.stats.totalMembers}</span>
                 <span class="stat-label">Total Members</span>
             </div>
             <div class="stat-card">
-                <span class="stat-icon">📋</span>
                 <span class="stat-value">#{dashboardBean.stats.pendingReservations}</span>
                 <span class="stat-label">Pending Reservations</span>
             </div>
@@ -70,7 +64,7 @@
         <ui:fragment rendered="#{dashboardBean.hasOverdueLoans}">
             <div class="card">
                 <div class="card-header">
-                    <h2 class="card-title text-danger">⚠️ Overdue Loans</h2>
+                    <h2 class="card-title text-danger">Overdue Loans</h2>
                     <h:link outcome="/loans.xhtml" styleClass="btn btn-sm btn-ghost">
                         View All →
                     </h:link>

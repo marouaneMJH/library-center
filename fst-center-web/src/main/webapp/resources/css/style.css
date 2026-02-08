@@ -127,6 +127,7 @@ body {
 }
 .brand-icon {
     font-size: 1.25rem;
+    color: var(--danger);
 }
 
 .nav-links {

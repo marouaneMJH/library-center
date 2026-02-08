@@ -20,8 +20,8 @@
             <nav class="navbar">
                 <div class="nav-brand">
                     <h:link outcome="/index.xhtml" styleClass="brand-link">
-                        <span class="brand-icon">📚</span>
-                        FST Library
+                        <span class="brand-icon">FST</span>
+                        Library
                     </h:link>
                 </div>
                 <ul class="nav-links">
@@ -77,7 +77,7 @@
 
         <!-- Footer -->
         <footer class="footer">
-            <p>FST Library Management System &#169; 2024</p>
+            <p id="footer-year">FST Library Management System &#169;</p>
         </footer>
     </div>
 
@@ -99,5 +99,10 @@
         <div class="spinner"></div>
     </div>
 </h:body>
+
+<script>
+    const footerYear = document.getElementById("footer-year");
+    footerYear.innerHTML = footerYear.innerHTML + " " + new Date().getFullYear();
+</script>
 
 </html>
