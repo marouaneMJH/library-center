@@ -98,7 +98,7 @@
                                     <ui:repeat value="#{bookBean.books}" var="book">
                                         <tr>
                                             <td><code>#{book.isbn}</code></td>
-                                            <td>#{book.title}</td>
+                                            <td><a href="book-details.xhtml?id=#{book.id}">#{book.title}</a></td>
                                             <td>#{book.author}</td>
                                             <td>
                                                 <span class="badge badge-success">
