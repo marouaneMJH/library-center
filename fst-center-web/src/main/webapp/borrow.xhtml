@@ -3,7 +3,7 @@
     xmlns:ui="jakarta.faces.facelets">
 
 <ui:composition template="/WEB-INF/templates/layout.xhtml">
-    <ui:define name="title">Borrow Book - FST Library</ui:define>
+    <ui:define name="title">Borrow Book - FST Center</ui:define>
 
     <ui:define name="content">
         <div class="page-header mb-3">
@@ -40,14 +40,13 @@
 
                     <div class="form-group">
                         <label class="form-label">Search for a member</label>
-                        <div class="d-flex gap-2">
-                            <h:inputText value="#{borrowBean.memberSearchQuery}" styleClass="form-control"
-                                placeholder="Type member name to search..." />
-                            <h:commandButton value="Search" action="#{borrowBean.searchMembers}"
-                                styleClass="btn btn-primary">
-                                <f:ajax execute="@form" render="memberResults" />
-                            </h:commandButton>
-                        </div>
+                        <h:inputText value="#{borrowBean.memberSearchQuery}" styleClass="form-control"
+                            placeholder="Type member name to search...">
+
+                            <f:ajax event="keyup" listener="#{borrowBean.searchMembers}" render="memberResults messages"
+                                execute="@this" delay="300" />
+                        </h:inputText>
+
                     </div>
 
                     <h:panelGroup id="memberResults">
@@ -107,11 +106,11 @@
                         <label class="form-label">Search for a book</label>
                         <div class="d-flex gap-2">
                             <h:inputText value="#{borrowBean.bookSearchQuery}" styleClass="form-control"
-                                placeholder="Type book title to search..." />
-                            <h:commandButton value="Search" action="#{borrowBean.searchBooks}"
-                                styleClass="btn btn-primary">
-                                <f:ajax execute="@form" render="bookResults" />
-                            </h:commandButton>
+                                placeholder="Type book title to search...">
+
+                                <f:ajax event="keyup" listener="#{borrowBean.searchBooks}" render="bookResults"
+                                    execute="@this" delay="300" />
+                            </h:inputText>
                         </div>
                     </div>
 
