@@ -7,6 +7,7 @@ import com.fstm.fstcenter.application.dto.view.MemberViewDTO;
 import com.fstm.fstcenter.application.mapper.MemberMapper;
 import com.fstm.fstcenter.application.repository.LoanRepository;
 import com.fstm.fstcenter.application.repository.MemberRepository;
+import com.fstm.fstcenter.application.repository.ReservationRepository;
 import com.fstm.fstcenter.domain.model.Member;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -28,21 +29,25 @@ public class MemberService {
 
     private final MemberRepository memberRepository;
     private final LoanRepository loanRepository;
+    private final ReservationRepository reservationRepository;
     private final MemberMapper memberMapper;
 
     protected MemberService() {
         // CDI proxy constructor
         this.memberRepository = null;
         this.loanRepository = null;
+        this.reservationRepository = null;
         this.memberMapper = null;
     }
 
     @Inject
     public MemberService(MemberRepository memberRepository,
                          LoanRepository loanRepository,
+                         ReservationRepository reservationRepository,
                          MemberMapper memberMapper) {
         this.memberRepository = memberRepository;
         this.loanRepository = loanRepository;
+        this.reservationRepository = reservationRepository;
         this.memberMapper = memberMapper;
     }
 
@@ -167,6 +172,7 @@ public class MemberService {
 
     /**
      * Delete a member.
+     * Also deletes all associated loan history and reservations.
      * 
      * @param memberId The member ID to delete
      * @throws IllegalArgumentException if member not found
@@ -179,8 +185,14 @@ public class MemberService {
 
         int activeLoans = loanRepository.countActiveLoansByMember(memberId);
         if (activeLoans > 0) {
-            throw new IllegalStateException("Cannot delete member with active loans");
+            throw new IllegalStateException("Cannot delete member with active loans. Please return all books first.");
         }
+
+        // Delete all historical loans for this member
+        loanRepository.deleteByMemberId(memberId);
+        
+        // Delete all reservations for this member
+        reservationRepository.deleteByMemberId(memberId);
 
         memberRepository.delete(member);
     }

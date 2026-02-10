@@ -74,4 +74,22 @@ public interface LoanRepository {
      * Persist a new or updated loan.
      */
     void save(Loan loan);
+
+    /**
+     * Delete all loans for a specific member.
+     * Used when deleting a member to avoid foreign key constraints.
+     * 
+     * @param memberId The member ID
+     * @return Number of loans deleted
+     */
+    int deleteByMemberId(UUID memberId);
+
+    /**
+     * Delete all loans for book copies of a specific book.
+     * Used when deleting a book to avoid foreign key constraints.
+     * 
+     * @param bookId The book ID
+     * @return Number of loans deleted
+     */
+    int deleteByBookId(UUID bookId);
 }

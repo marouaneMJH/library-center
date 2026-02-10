@@ -240,5 +240,23 @@ public class LoanRepositoryImpl implements LoanRepository {
 
         return predicates;
     }
+
+    @Override
+    public int deleteByMemberId(UUID memberId) {
+        return em.createQuery(
+                "DELETE FROM Loan l WHERE l.member.id = :memberId"
+        )
+        .setParameter("memberId", memberId)
+        .executeUpdate();
+    }
+
+    @Override
+    public int deleteByBookId(UUID bookId) {
+        return em.createQuery(
+                "DELETE FROM Loan l WHERE l.bookCopy.book.id = :bookId"
+        )
+        .setParameter("bookId", bookId)
+        .executeUpdate();
+    }
 }
 

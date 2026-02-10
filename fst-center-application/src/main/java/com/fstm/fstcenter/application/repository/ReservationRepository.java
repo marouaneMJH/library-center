@@ -74,4 +74,22 @@ public interface ReservationRepository {
      * Remove a reservation from persistence.
      */
     void delete(Reservation reservation);
+
+    /**
+     * Delete all reservations for a specific member.
+     * Used when deleting a member to avoid foreign key constraints.
+     * 
+     * @param memberId The member ID
+     * @return Number of reservations deleted
+     */
+    int deleteByMemberId(UUID memberId);
+
+    /**
+     * Delete all reservations for a specific book.
+     * Used when deleting a book to avoid foreign key constraints.
+     * 
+     * @param bookId The book ID
+     * @return Number of reservations deleted
+     */
+    int deleteByBookId(UUID bookId);
 }

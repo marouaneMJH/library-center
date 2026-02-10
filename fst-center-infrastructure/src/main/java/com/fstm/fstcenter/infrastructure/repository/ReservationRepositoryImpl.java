@@ -224,4 +224,22 @@ public class ReservationRepositoryImpl implements ReservationRepository {
 
         return predicates;
     }
+
+    @Override
+    public int deleteByMemberId(UUID memberId) {
+        return em.createQuery(
+                "DELETE FROM Reservation r WHERE r.member.id = :memberId"
+        )
+        .setParameter("memberId", memberId)
+        .executeUpdate();
+    }
+
+    @Override
+    public int deleteByBookId(UUID bookId) {
+        return em.createQuery(
+                "DELETE FROM Reservation r WHERE r.book.id = :bookId"
+        )
+        .setParameter("bookId", bookId)
+        .executeUpdate();
+    }
 }

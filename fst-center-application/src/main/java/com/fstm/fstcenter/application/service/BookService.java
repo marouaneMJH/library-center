@@ -7,6 +7,8 @@ import com.fstm.fstcenter.application.dto.view.BookViewDTO;
 import com.fstm.fstcenter.application.mapper.BookMapper;
 import com.fstm.fstcenter.application.repository.BookCopyRepository;
 import com.fstm.fstcenter.application.repository.BookRepository;
+import com.fstm.fstcenter.application.repository.LoanRepository;
+import com.fstm.fstcenter.application.repository.ReservationRepository;
 import com.fstm.fstcenter.domain.model.Book;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -29,21 +31,29 @@ public class BookService {
 
     private final BookRepository bookRepository;
     private final BookCopyRepository bookCopyRepository;
+    private final LoanRepository loanRepository;
+    private final ReservationRepository reservationRepository;
     private final BookMapper bookMapper;
 
     protected BookService() {
         // CDI proxy constructor
         this.bookRepository = null;
         this.bookCopyRepository = null;
+        this.loanRepository = null;
+        this.reservationRepository = null;
         this.bookMapper = null;
     }
 
     @Inject
     public BookService(BookRepository bookRepository,
                        BookCopyRepository bookCopyRepository,
+                       LoanRepository loanRepository,
+                       ReservationRepository reservationRepository,
                        BookMapper bookMapper) {
         this.bookRepository = bookRepository;
         this.bookCopyRepository = bookCopyRepository;
+        this.loanRepository = loanRepository;
+        this.reservationRepository = reservationRepository;
         this.bookMapper = bookMapper;
     }
 
@@ -169,6 +179,7 @@ public class BookService {
 
     /**
      * Delete a book.
+     * Also deletes all associated loan history, reservations, and book copies.
      * 
      * @param bookId The book ID to delete
      * @throws IllegalArgumentException if book not found
@@ -184,13 +195,16 @@ public class BookService {
         int availableCopies = bookCopyRepository.countAvailableByBook(bookId);
         
         if (totalCopies > availableCopies) {
-            throw new IllegalStateException("Cannot delete book with active loans");
+            throw new IllegalStateException("Cannot delete book with active loans. Please return all copies first.");
         }
 
-
-        // Delete the Loans
+        // Delete all historical loans for this book's copies
+        loanRepository.deleteByBookId(bookId);
         
+        // Delete all reservations for this book
+        reservationRepository.deleteByBookId(bookId);
 
+        // Book copies will be deleted via cascade (orphanRemoval) when book is deleted
         bookRepository.delete(book);
     }
 
