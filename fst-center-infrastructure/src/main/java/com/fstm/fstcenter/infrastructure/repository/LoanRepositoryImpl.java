@@ -258,5 +258,14 @@ public class LoanRepositoryImpl implements LoanRepository {
         .setParameter("bookId", bookId)
         .executeUpdate();
     }
+
+    @Override
+    public int deleteByBookCopyId(UUID copyId) {
+        return em.createQuery(
+                "DELETE FROM Loan l WHERE l.bookCopy.id = :copyId"
+        )
+        .setParameter("copyId", copyId)
+        .executeUpdate();
+    }
 }
 

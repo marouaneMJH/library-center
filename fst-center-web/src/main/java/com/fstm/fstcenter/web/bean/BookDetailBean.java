@@ -158,6 +158,22 @@ public class BookDetailBean implements Serializable {
     }
 
     /**
+     * Delete a book copy (and its loan history).
+     */
+    public void deleteCopy(UUID copyId) {
+        try {
+            bookCopyService.deleteCopy(copyId);
+            loadCopies();
+            loadBook(); // Refresh copy counts
+            addMessage(FacesMessage.SEVERITY_INFO, "Success", "Copy deleted successfully.");
+        } catch (IllegalStateException e) {
+            addMessage(FacesMessage.SEVERITY_WARN, "Warning", e.getMessage());
+        } catch (IllegalArgumentException e) {
+            addMessage(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage());
+        }
+    }
+
+    /**
      * Get count of available copies.
      */
     public long getAvailableCopyCount() {

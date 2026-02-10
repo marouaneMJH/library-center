@@ -6,6 +6,7 @@ import com.fstm.fstcenter.application.dto.view.BookCopyViewDTO;
 import com.fstm.fstcenter.application.mapper.BookCopyMapper;
 import com.fstm.fstcenter.application.repository.BookCopyRepository;
 import com.fstm.fstcenter.application.repository.BookRepository;
+import com.fstm.fstcenter.application.repository.LoanRepository;
 import com.fstm.fstcenter.domain.model.Book;
 import com.fstm.fstcenter.domain.model.BookCopy;
 
@@ -29,21 +30,25 @@ public class BookCopyService {
 
     private final BookRepository bookRepository;
     private final BookCopyRepository bookCopyRepository;
+    private final LoanRepository loanRepository;
     private final BookCopyMapper bookCopyMapper;
 
     protected BookCopyService() {
         // CDI proxy constructor
         this.bookRepository = null;
         this.bookCopyRepository = null;
+        this.loanRepository = null;
         this.bookCopyMapper = null;
     }
 
     @Inject
     public BookCopyService(BookRepository bookRepository,
                            BookCopyRepository bookCopyRepository,
+                           LoanRepository loanRepository,
                            BookCopyMapper bookCopyMapper) {
         this.bookRepository = bookRepository;
         this.bookCopyRepository = bookCopyRepository;
+        this.loanRepository = loanRepository;
         this.bookCopyMapper = bookCopyMapper;
     }
 
@@ -170,6 +175,7 @@ public class BookCopyService {
 
     /**
      * Delete a book copy.
+     * Also deletes all loan history associated with this copy.
      * 
      * @param copyId The copy ID
      * @throws IllegalArgumentException if copy not found
@@ -181,8 +187,11 @@ public class BookCopyService {
                 .orElseThrow(() -> new IllegalArgumentException("Book copy not found: " + copyId));
 
         if (!copy.isAvailable()) {
-            throw new IllegalStateException("Cannot delete a copy that is currently loaned");
+            throw new IllegalStateException("Cannot delete a copy that is currently loaned. Please return it first.");
         }
+
+        // Delete all loan history for this copy
+        loanRepository.deleteByBookCopyId(copyId);
 
         bookCopyRepository.delete(copy);
     }

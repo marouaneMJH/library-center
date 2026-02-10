@@ -92,4 +92,13 @@ public interface LoanRepository {
      * @return Number of loans deleted
      */
     int deleteByBookId(UUID bookId);
+
+    /**
+     * Delete all loans for a specific book copy.
+     * Used when deleting a copy to avoid foreign key constraints.
+     * 
+     * @param copyId The book copy ID
+     * @return Number of loans deleted
+     */
+    int deleteByBookCopyId(UUID copyId);
 }

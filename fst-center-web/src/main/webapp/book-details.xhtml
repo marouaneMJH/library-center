@@ -105,6 +105,7 @@
                                             <th>Copy ID</th>
                                             <th>Barcode</th>
                                             <th>Status</th>
+                                            <th>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -118,6 +119,14 @@
                                                     <span class="badge #{bookDetailBean.getStatusBadgeClass(copy)}">
                                                         #{copy.status}
                                                     </span>
+                                                </td>
+                                                <td>
+                                                    <h:commandButton value="Delete" 
+                                                        action="#{bookDetailBean.deleteCopy(copy.id)}"
+                                                        styleClass="btn btn-sm btn-danger"
+                                                        onclick="return confirm('Delete this copy and its loan history?');">
+                                                        <f:ajax execute="@form" render="@form :globalMessages" />
+                                                    </h:commandButton>
                                                 </td>
                                             </tr>
                                         </ui:repeat>
