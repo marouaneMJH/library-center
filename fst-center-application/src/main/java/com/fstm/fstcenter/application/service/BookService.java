@@ -187,6 +187,10 @@ public class BookService {
             throw new IllegalStateException("Cannot delete book with active loans");
         }
 
+
+        // Delete the Loans
+        
+
         bookRepository.delete(book);
     }
 

@@ -120,7 +120,10 @@ public class ReservationBean implements Serializable {
             reservationService.cancelReservation(reservationId);
             search();
             addMessage(FacesMessage.SEVERITY_INFO, "Success", "Reservation cancelled.");
-        } catch (IllegalArgumentException | IllegalStateException e) {
+        } catch (IllegalStateException e) {
+            // Cannot cancel - e.g., already fulfilled
+            addMessage(FacesMessage.SEVERITY_WARN, "Cannot Cancel", e.getMessage());
+        } catch (IllegalArgumentException e) {
             addMessage(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage());
         }
     }

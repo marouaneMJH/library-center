@@ -178,7 +178,10 @@ public class LoanBean implements Serializable {
             search();
             loadFormData();
             addMessage(FacesMessage.SEVERITY_INFO, "Success", "Book borrowed successfully.");
-        } catch (IllegalArgumentException | IllegalStateException e) {
+        } catch (IllegalStateException e) {
+            // Conflict - e.g., book already borrowed, member at limit
+            addMessage(FacesMessage.SEVERITY_WARN, "Cannot Borrow", e.getMessage());
+        } catch (IllegalArgumentException e) {
             addMessage(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage());
         }
     }
@@ -194,7 +197,10 @@ public class LoanBean implements Serializable {
             search();
             loadFormData();
             addMessage(FacesMessage.SEVERITY_INFO, "Success", "Book returned successfully.");
-        } catch (IllegalArgumentException | IllegalStateException e) {
+        } catch (IllegalStateException e) {
+            // Conflict - e.g., already returned
+            addMessage(FacesMessage.SEVERITY_WARN, "Cannot Return", e.getMessage());
+        } catch (IllegalArgumentException e) {
             addMessage(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage());
         }
     }

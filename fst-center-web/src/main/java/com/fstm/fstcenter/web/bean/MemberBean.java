@@ -118,8 +118,11 @@ public class MemberBean implements Serializable {
             clearForm();
             search();
             addMessage(FacesMessage.SEVERITY_INFO, "Success", "Member created successfully.");
+        } catch (IllegalStateException e) {
+            // Conflict - e.g., duplicate legal number
+            addMessage(FacesMessage.SEVERITY_WARN, "Conflict", e.getMessage());
         } catch (IllegalArgumentException e) {
-            addMessage(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage());
+            addMessage(FacesMessage.SEVERITY_ERROR, "Validation Error", e.getMessage());
         }
     }
 
@@ -153,6 +156,8 @@ public class MemberBean implements Serializable {
             clearForm();
             search();
             addMessage(FacesMessage.SEVERITY_INFO, "Success", "Member updated successfully.");
+        } catch (IllegalStateException e) {
+            addMessage(FacesMessage.SEVERITY_WARN, "Conflict", e.getMessage());
         } catch (IllegalArgumentException e) {
             addMessage(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage());
         }
@@ -166,6 +171,9 @@ public class MemberBean implements Serializable {
             memberService.deleteMember(memberId);
             search();
             addMessage(FacesMessage.SEVERITY_INFO, "Success", "Member deleted successfully.");
+        } catch (IllegalStateException e) {
+            // Cannot delete - has active loans
+            addMessage(FacesMessage.SEVERITY_WARN, "Cannot Delete", e.getMessage());
         } catch (IllegalArgumentException e) {
             addMessage(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage());
         }
