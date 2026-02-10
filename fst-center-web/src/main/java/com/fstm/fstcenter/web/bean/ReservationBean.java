@@ -7,6 +7,7 @@ import com.fstm.fstcenter.application.service.ReservationService;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
+    import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -53,6 +54,13 @@ public class ReservationBean implements Serializable {
         reservations = reservationService.search(filter);
         // Count will use the same filter but get total count
         totalCount = reservations.size(); // Simplified for now
+    }
+
+    /**
+     * Search reservations (Ajax listener version).
+     */
+    public void search(AjaxBehaviorEvent event) {
+        search();
     }
 
     /**

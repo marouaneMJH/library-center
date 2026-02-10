@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets">
+
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Reservations - FST Center</ui:define>
+
+    <ui:define name="content">
+        <div class="page-header mb-3 d-flex justify-between align-center">
+            <div>
+                <h1>Reservations</h1>
+                <p class="text-muted">View and manage book reservations</p>
+            </div>
+        </div>
+
+        <h:form id="reservationForm">
+            <!-- Quick Filter Buttons -->
+            <div class="d-flex gap-2 mb-3 flex-wrap">
+                <h:commandButton value="All Reservations" action="#{reservationBean.resetFilters}"
+                    styleClass="btn btn-ghost">
+                    <f:ajax execute="@form" render="@form :globalMessages" />
+                </h:commandButton>
+                <h:commandButton value="Pending" action="#{reservationBean.showPending}" styleClass="btn btn-ghost">
+                    <f:ajax execute="@form" render="@form :globalMessages" />
+                </h:commandButton>
+                <h:commandButton value="Ready" action="#{reservationBean.showReady}" styleClass="btn btn-ghost">
+                    <f:ajax execute="@form" render="@form :globalMessages" />
+                </h:commandButton>
+            </div>
+
+            <!-- Search Filters -->
+            <div class="filter-bar d-flex gap-2 mb-3">
+                <h:inputText value="#{reservationBean.memberNameFilter}" styleClass="form-control"
+                    placeholder="Search by member name...">
+                    <f:ajax event="keyup" execute="@this" render="reservationTable pagination :globalMessages"
+                        listener="#{reservationBean.search}" delay="300" />
+                </h:inputText>
+                <h:inputText value="#{reservationBean.bookTitleFilter}" styleClass="form-control"
+                    placeholder="Search by book title...">
+                    <f:ajax event="keyup" execute="@this" render="reservationTable pagination :globalMessages"
+                        listener="#{reservationBean.search}" delay="300" />
+                </h:inputText>
+            </div>
+
+            <!-- Reservations Table -->
+            <div class="card">
+                <h:panelGroup id="reservationTable">
+                    <ui:fragment rendered="#{empty reservationBean.reservations}">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📚</div>
+                            <p class="empty-state-message">No reservations found</p>
+                        </div>
+                    </ui:fragment>
+
+                    <ui:fragment rendered="#{not empty reservationBean.reservations}">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Member</th>
+                                        <th>Legal Number</th>
+                                        <th>Book</th>
+                                        <th>ISBN</th>
+                                        <th>Reserved On</th>
+                                        <th>Queue Position</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <ui:repeat value="#{reservationBean.reservations}" var="reservation">
+                                        <tr>
+                                            <td>#{reservation.memberName}</td>
+                                            <td>#{reservation.memberLegalNumber}</td>
+                                            <td>#{reservation.bookTitle}</td>
+                                            <td>#{reservation.bookIsbn}</td>
+                                            <td>#{reservation.reservationDate}</td>
+                                            <td>
+                                                <ui:fragment rendered="#{reservation.pending}">
+                                                    <span class="badge badge-info">
+                                                        ##{reservation.queuePosition}
+                                                    </span>
+                                                </ui:fragment>
+                                                <ui:fragment rendered="#{not reservation.pending}">
+                                                    <span class="text-muted">-</span>
+                                                </ui:fragment>
+                                            </td>
+                                            <td>
+                                                <span class="badge #{reservationBean.getStatusBadgeClass(reservation)}">
+                                                    #{reservation.status}
+                                                </span>
+                                            </td>
+                                            <td class="table-actions">
+                                                <h:commandButton value="Cancel"
+                                                    action="#{reservationBean.cancelReservation(reservation.id)}"
+                                                    rendered="#{reservation.pending or reservation.ready}"
+                                                    styleClass="btn btn-sm btn-danger">
+                                                    <f:ajax execute="@form" render="@form :globalMessages" />
+                                                </h:commandButton>
+                                            </td>
+                                        </tr>
+                                    </ui:repeat>
+                                </tbody>
+                            </table>
+                        </div>
+                    </ui:fragment>
+                </h:panelGroup>
+
+                <!-- Pagination -->
+                <h:panelGroup id="pagination" rendered="#{reservationBean.totalCount > 0}">
+                    <div class="pagination">
+                        <span class="pagination-info">#{reservationBean.pageInfo}</span>
+                        <div class="pagination-controls">
+                            <h:commandButton value="← Previous" action="#{reservationBean.previousPage}"
+                                disabled="#{not reservationBean.hasPreviousPage()}" styleClass="btn btn-sm btn-ghost">
+                                <f:ajax execute="@form" render="reservationTable pagination :globalMessages" />
+                            </h:commandButton>
+                            <h:commandButton value="Next →" action="#{reservationBean.nextPage}"
+                                disabled="#{not reservationBean.hasNextPage()}" styleClass="btn btn-sm btn-ghost">
+                                <f:ajax execute="@form" render="reservationTable pagination :globalMessages" />
+                            </h:commandButton>
+                        </div>
+                    </div>
+                </h:panelGroup>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>
+
+</html>
