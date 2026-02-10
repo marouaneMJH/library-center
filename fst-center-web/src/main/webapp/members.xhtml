@@ -13,7 +13,7 @@
                     <p class="text-muted">Manage library members</p>
                 </div>
                 <h:commandButton value="+ Add Member" action="#{memberBean.prepareCreate}" styleClass="btn btn-primary">
-                    <f:ajax execute="@form" render="@form" />
+                    <f:ajax execute="@form" render="@form :globalMessages" />
                 </h:commandButton>
             </div>
 
@@ -24,7 +24,7 @@
                         <div class="modal-header">
                             <h3 class="modal-title">#{memberBean.editMode ? 'Edit Member' : 'Add New Member'}</h3>
                             <h:commandButton value="✕" action="#{memberBean.cancelEdit}" styleClass="modal-close">
-                                <f:ajax execute="@form" render="@form" />
+                                <f:ajax execute="@form" render="@form :globalMessages" />
                             </h:commandButton>
                         </div>
                         <div class="modal-body">
@@ -42,15 +42,15 @@
                         <div class="modal-footer">
                             <h:commandButton value="Cancel" action="#{memberBean.cancelEdit}"
                                 styleClass="btn btn-ghost">
-                                <f:ajax execute="@form" render="@form" />
+                                <f:ajax execute="@form" render="@form :globalMessages" />
                             </h:commandButton>
                             <h:commandButton value="Add Member" action="#{memberBean.createMember}"
                                 rendered="#{not memberBean.editMode}" styleClass="btn btn-primary">
-                                <f:ajax execute="@form" render="@form" />
+                                <f:ajax execute="@form" render="@form :globalMessages" />
                             </h:commandButton>
                             <h:commandButton value="Update Member" action="#{memberBean.updateMember}"
                                 rendered="#{memberBean.editMode}" styleClass="btn btn-primary">
-                                <f:ajax execute="@form" render="@form" />
+                                <f:ajax execute="@form" render="@form :globalMessages" />
                             </h:commandButton>
                         </div>
                     </div>
@@ -61,14 +61,15 @@
             <div class="filter-bar">
                 <h:inputText value="#{memberBean.searchName}" styleClass="form-control"
                     placeholder="Search by name or legal number...">
-                    <f:ajax event="keyup" render="memberTable pagination" listener="#{memberBean.search}" delay="300" />
+                    <f:ajax event="keyup" render="memberTable pagination :globalMessages"
+                        listener="#{memberBean.search}" delay="300" />
                 </h:inputText>
                 <h:commandButton value="Active Loans" action="#{memberBean.filterByActiveLoans}"
                     styleClass="btn btn-ghost">
-                    <f:ajax execute="@form" render="@form" />
+                    <f:ajax execute="@form" render="@form :globalMessages" />
                 </h:commandButton>
                 <h:commandButton value="Reset" action="#{memberBean.resetFilters}" styleClass="btn btn-ghost">
-                    <f:ajax execute="@form" render="@form" />
+                    <f:ajax execute="@form" render="@form :globalMessages" />
                 </h:commandButton>
             </div>
 
@@ -114,13 +115,13 @@
                                             <td class="table-actions">
                                                 <h:commandButton value="Edit" action="#{memberBean.prepareEdit(member)}"
                                                     styleClass="btn btn-sm btn-ghost">
-                                                    <f:ajax execute="@form" render="@form" />
+                                                    <f:ajax execute="@form" render="@form :globalMessages" />
                                                 </h:commandButton>
                                                 <h:commandButton value="Delete"
                                                     action="#{memberBean.deleteMember(member.id)}"
                                                     styleClass="btn btn-sm btn-danger"
                                                     onclick="return confirm('Are you sure you want to delete this member?')">
-                                                    <f:ajax execute="@form" render="@form" />
+                                                    <f:ajax execute="@form" render="@form :globalMessages" />
                                                 </h:commandButton>
                                             </td>
                                         </tr>
@@ -138,11 +139,11 @@
                         <div class="pagination-controls">
                             <h:commandButton value="← Previous" action="#{memberBean.previousPage}"
                                 disabled="#{not memberBean.hasPreviousPage()}" styleClass="btn btn-sm btn-ghost">
-                                <f:ajax execute="@form" render="memberTable pagination" />
+                                <f:ajax execute="@form" render="memberTable pagination :globalMessages" />
                             </h:commandButton>
                             <h:commandButton value="Next →" action="#{memberBean.nextPage}"
                                 disabled="#{not memberBean.hasNextPage()}" styleClass="btn btn-sm btn-ghost">
-                                <f:ajax execute="@form" render="memberTable pagination" />
+                                <f:ajax execute="@form" render="memberTable pagination :globalMessages" />
                             </h:commandButton>
                         </div>
                     </div>

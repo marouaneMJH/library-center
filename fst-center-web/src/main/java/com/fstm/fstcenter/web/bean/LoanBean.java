@@ -91,6 +91,7 @@ public class LoanBean implements Serializable {
         bookTitleFilter = null;
         currentPage = 0;
         search();
+        addMessage(FacesMessage.SEVERITY_INFO, "Filters Reset", "Showing all loans.");
     }
 
     /**
@@ -100,6 +101,8 @@ public class LoanBean implements Serializable {
         loanStatusFilter = LoanFilterDTO.LoanStatus.ACTIVE;
         currentPage = 0;
         search();
+        addMessage(FacesMessage.SEVERITY_INFO, "Filter Applied", 
+                "Showing " + totalCount + " active loan(s).");
     }
 
     /**
@@ -109,6 +112,13 @@ public class LoanBean implements Serializable {
         loanStatusFilter = LoanFilterDTO.LoanStatus.OVERDUE;
         currentPage = 0;
         search();
+        if (totalCount > 0) {
+            addMessage(FacesMessage.SEVERITY_WARN, "Overdue Loans", 
+                    "Found " + totalCount + " overdue loan(s) requiring attention.");
+        } else {
+            addMessage(FacesMessage.SEVERITY_INFO, "No Overdue Loans", 
+                    "Great! No overdue loans found.");
+        }
     }
 
     /**
@@ -118,6 +128,8 @@ public class LoanBean implements Serializable {
         loanStatusFilter = LoanFilterDTO.LoanStatus.RETURNED;
         currentPage = 0;
         search();
+        addMessage(FacesMessage.SEVERITY_INFO, "Filter Applied", 
+                "Showing " + totalCount + " returned loan(s).");
     }
 
     /**

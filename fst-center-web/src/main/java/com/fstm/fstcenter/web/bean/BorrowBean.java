@@ -273,8 +273,11 @@ public class BorrowBean implements Serializable {
             // Use borrowSpecificCopy since we have a specific copy selected
             loanService.borrowSpecificCopy(selectedMember.getId(), selectedCopy.getId());
 
-            addMessage(FacesMessage.SEVERITY_INFO, "Success", 
-                    String.format("Book '%s' borrowed by %s successfully.", 
+            // Add message to flash scope so it persists through redirect
+            FacesContext context = FacesContext.getCurrentInstance();
+            context.getExternalContext().getFlash().setKeepMessages(true);
+            addMessage(FacesMessage.SEVERITY_INFO, "Loan Created", 
+                    String.format("Book '%s' successfully borrowed by %s.", 
                             selectedBook.getTitle(), selectedMember.getFullName()));
 
             // Reset for next borrow
@@ -308,6 +311,10 @@ public class BorrowBean implements Serializable {
      */
     public String cancel() {
         resetFlow();
+        
+        // Add message to flash scope so it persists through redirect
+        FacesContext context = FacesContext.getCurrentInstance();
+        context.getExternalContext().getFlash().setKeepMessages(true);
         addMessage(FacesMessage.SEVERITY_INFO, "Cancelled", 
             "Borrow operation cancelled.");
         return "/index.xhtml?faces-redirect=true";

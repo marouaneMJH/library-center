@@ -43,8 +43,8 @@
                         <h:inputText value="#{borrowBean.memberSearchQuery}" styleClass="form-control"
                             placeholder="Type member name to search...">
 
-                            <f:ajax event="keyup" listener="#{borrowBean.searchMembers}" render="memberResults messages"
-                                execute="@this" delay="300" />
+                            <f:ajax event="keyup" listener="#{borrowBean.searchMembers}"
+                                render="memberResults :globalMessages" execute="@this" delay="300" />
                         </h:inputText>
 
                     </div>
@@ -71,7 +71,7 @@
                                                     <h:commandButton value="Select"
                                                         action="#{borrowBean.selectMember(member)}"
                                                         styleClass="btn btn-sm btn-primary">
-                                                        <f:ajax execute="@form" render="@form" />
+                                                        <f:ajax execute="@form" render="@form :globalMessages" />
                                                     </h:commandButton>
                                                 </td>
                                             </tr>
@@ -91,7 +91,7 @@
                         <h2 class="card-title">Step 2: Select Book</h2>
                         <h:commandButton value="← Back" action="#{borrowBean.backToMemberSelection}"
                             styleClass="btn btn-sm btn-secondary">
-                            <f:ajax execute="@form" render="@form" />
+                            <f:ajax execute="@form" render="@form :globalMessages" />
                         </h:commandButton>
                     </div>
 
@@ -108,8 +108,8 @@
                             <h:inputText value="#{borrowBean.bookSearchQuery}" styleClass="form-control"
                                 placeholder="Type book title to search...">
 
-                                <f:ajax event="keyup" listener="#{borrowBean.searchBooks}" render="bookResults"
-                                    execute="@this" delay="300" />
+                                <f:ajax event="keyup" listener="#{borrowBean.searchBooks}"
+                                    render="bookResults :globalMessages" execute="@this" delay="300" />
                             </h:inputText>
                         </div>
                     </div>
@@ -142,7 +142,7 @@
                                                         action="#{borrowBean.selectBook(book)}"
                                                         disabled="#{book.availableCopies == 0}"
                                                         styleClass="btn btn-sm btn-primary">
-                                                        <f:ajax execute="@form" render="@form" />
+                                                        <f:ajax execute="@form" render="@form :globalMessages" />
                                                     </h:commandButton>
                                                 </td>
                                             </tr>
@@ -174,7 +174,7 @@
                                                         <h:commandButton value="Select This Copy"
                                                             action="#{borrowBean.selectCopy(copy)}"
                                                             styleClass="btn btn-sm btn-success">
-                                                            <f:ajax execute="@form" render="@form" />
+                                                            <f:ajax execute="@form" render="@form :globalMessages" />
                                                         </h:commandButton>
                                                     </td>
                                                 </tr>
@@ -195,7 +195,7 @@
                         <h2 class="card-title">Step 3: Confirm Loan</h2>
                         <h:commandButton value="← Back" action="#{borrowBean.backToBookSelection}"
                             styleClass="btn btn-sm btn-secondary">
-                            <f:ajax execute="@form" render="@form" />
+                            <f:ajax execute="@form" render="@form :globalMessages" />
                         </h:commandButton>
                     </div>
 

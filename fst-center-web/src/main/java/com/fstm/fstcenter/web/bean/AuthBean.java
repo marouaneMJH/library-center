@@ -40,6 +40,9 @@ public class AuthBean implements Serializable {
             currentUser = authService.login(dto);
             password = null; // Clear password immediately
             
+            // Add message to flash scope so it persists through redirect
+            FacesContext context = FacesContext.getCurrentInstance();
+            context.getExternalContext().getFlash().setKeepMessages(true);
             addMessage(FacesMessage.SEVERITY_INFO, "Welcome", 
                     "Welcome back, " + currentUser.getDisplayName() + "!");
             
@@ -56,13 +59,21 @@ public class AuthBean implements Serializable {
      * @return Navigation outcome to login page
      */
     public String logout() {
+        String displayName = currentUser != null ? currentUser.getDisplayName() : "User";
+        
         if (currentUser != null) {
             authService.logout(currentUser.getUsername());
             currentUser = null;
         }
         
+        // Add message to flash scope so it persists through redirect
+        FacesContext context = FacesContext.getCurrentInstance();
+        context.getExternalContext().getFlash().setKeepMessages(true);
+        addMessage(FacesMessage.SEVERITY_INFO, "Logged Out", 
+                "Goodbye, " + displayName + "! You have been successfully logged out.");
+        
         // Invalidate session
-        FacesContext.getCurrentInstance().getExternalContext().invalidateSession();
+        context.getExternalContext().invalidateSession();
         
         return "/login.xhtml?faces-redirect=true";
     }

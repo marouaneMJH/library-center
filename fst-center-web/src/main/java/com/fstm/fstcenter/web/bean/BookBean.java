@@ -78,6 +78,7 @@ public class BookBean implements Serializable {
         searchIsbn = null;
         currentPage = 0;
         search();
+        addMessage(FacesMessage.SEVERITY_INFO, "Filters Reset", "Showing all books.");
     }
 
     /**

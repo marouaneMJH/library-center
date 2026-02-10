@@ -20,16 +20,16 @@
             <!-- Quick Filter Buttons -->
             <div class="d-flex gap-2 mb-3 flex-wrap">
                 <h:commandButton value="All Loans" action="#{loanBean.resetFilters}" styleClass="btn btn-ghost">
-                    <f:ajax execute="@form" render="@form" />
+                    <f:ajax execute="@form" render="@form :globalMessages" />
                 </h:commandButton>
                 <h:commandButton value="Active" action="#{loanBean.showActiveLoans}" styleClass="btn btn-ghost">
-                    <f:ajax execute="@form" render="@form" />
+                    <f:ajax execute="@form" render="@form :globalMessages" />
                 </h:commandButton>
                 <h:commandButton value="Overdue" action="#{loanBean.showOverdueLoans}" styleClass="btn btn-ghost">
-                    <f:ajax execute="@form" render="@form" />
+                    <f:ajax execute="@form" render="@form :globalMessages" />
                 </h:commandButton>
                 <h:commandButton value="Returned" action="#{loanBean.showReturnedLoans}" styleClass="btn btn-ghost">
-                    <f:ajax execute="@form" render="@form" />
+                    <f:ajax execute="@form" render="@form :globalMessages" />
                 </h:commandButton>
             </div>
 
@@ -37,7 +37,8 @@
             <div class="filter-bar">
                 <h:inputText value="#{loanBean.memberNameFilter}" styleClass="form-control"
                     placeholder="Search by member or book title...">
-                    <f:ajax event="keyup" render="loanTable pagination" listener="#{loanBean.search}" delay="300" />
+                    <f:ajax event="keyup" render="loanTable pagination :globalMessages" listener="#{loanBean.search}"
+                        delay="300" />
                 </h:inputText>
             </div>
 
@@ -93,7 +94,7 @@
                                             <td class="table-actions">
                                                 <h:commandButton value="Return" action="#{loanBean.returnBook(loan.id)}"
                                                     rendered="#{loan.active}" styleClass="btn btn-sm btn-success">
-                                                    <f:ajax execute="@form" render="@form" />
+                                                    <f:ajax execute="@form" render="@form :globalMessages" />
                                                 </h:commandButton>
                                             </td>
                                         </tr>
@@ -111,11 +112,11 @@
                         <div class="pagination-controls">
                             <h:commandButton value="← Previous" action="#{loanBean.previousPage}"
                                 disabled="#{not loanBean.hasPreviousPage()}" styleClass="btn btn-sm btn-ghost">
-                                <f:ajax execute="@form" render="loanTable pagination" />
+                                <f:ajax execute="@form" render="loanTable pagination :globalMessages" />
                             </h:commandButton>
                             <h:commandButton value="Next →" action="#{loanBean.nextPage}"
                                 disabled="#{not loanBean.hasNextPage()}" styleClass="btn btn-sm btn-ghost">
-                                <f:ajax execute="@form" render="loanTable pagination" />
+                                <f:ajax execute="@form" render="loanTable pagination :globalMessages" />
                             </h:commandButton>
                         </div>
                     </div>

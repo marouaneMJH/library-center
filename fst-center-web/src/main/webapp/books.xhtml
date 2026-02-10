@@ -13,7 +13,7 @@
                     <p class="text-muted">Manage library books and catalog</p>
                 </div>
                 <h:commandButton value="+ Add Book" action="#{bookBean.prepareCreate}" styleClass="btn btn-primary">
-                    <f:ajax execute="@form" render="@form" />
+                    <f:ajax execute="@form" render="@form :globalMessages" />
                 </h:commandButton>
             </div>
 
@@ -24,7 +24,7 @@
                         <div class="modal-header">
                             <h3 class="modal-title">#{bookBean.editMode ? 'Edit Book' : 'Add New Book'}</h3>
                             <h:commandButton value="✕" action="#{bookBean.cancelEdit}" styleClass="modal-close">
-                                <f:ajax execute="@form" render="@form" />
+                                <f:ajax execute="@form" render="@form :globalMessages" />
                             </h:commandButton>
                         </div>
                         <div class="modal-body">
@@ -46,15 +46,15 @@
                         </div>
                         <div class="modal-footer">
                             <h:commandButton value="Cancel" action="#{bookBean.cancelEdit}" styleClass="btn btn-ghost">
-                                <f:ajax execute="@form" render="@form" />
+                                <f:ajax execute="@form" render="@form :globalMessages" />
                             </h:commandButton>
                             <h:commandButton value="Add Book" action="#{bookBean.createBook}"
                                 rendered="#{not bookBean.editMode}" styleClass="btn btn-primary">
-                                <f:ajax execute="@form" render="@form" />
+                                <f:ajax execute="@form" render="@form :globalMessages" />
                             </h:commandButton>
                             <h:commandButton value="Update Book" action="#{bookBean.updateBook}"
                                 rendered="#{bookBean.editMode}" styleClass="btn btn-primary">
-                                <f:ajax execute="@form" render="@form" />
+                                <f:ajax execute="@form" render="@form :globalMessages" />
                             </h:commandButton>
                         </div>
                     </div>
@@ -65,10 +65,11 @@
             <div class="filter-bar">
                 <h:inputText value="#{bookBean.searchTitle}" styleClass="form-control"
                     placeholder="Search by title, author, or ISBN...">
-                    <f:ajax event="keyup" render="bookTable pagination" listener="#{bookBean.search}" delay="300" />
+                    <f:ajax event="keyup" render="bookTable pagination :globalMessages" listener="#{bookBean.search}"
+                        delay="300" />
                 </h:inputText>
                 <h:commandButton value="Reset" action="#{bookBean.resetFilters}" styleClass="btn btn-ghost">
-                    <f:ajax execute="@form" render="@form" />
+                    <f:ajax execute="@form" render="@form :globalMessages" />
                 </h:commandButton>
             </div>
 
@@ -112,12 +113,12 @@
                                             <td class="table-actions">
                                                 <h:commandButton value="Edit" action="#{bookBean.prepareEdit(book)}"
                                                     styleClass="btn btn-sm btn-ghost">
-                                                    <f:ajax execute="@form" render="@form" />
+                                                    <f:ajax execute="@form" render="@form :globalMessages" />
                                                 </h:commandButton>
                                                 <h:commandButton value="Delete" action="#{bookBean.deleteBook(book.id)}"
                                                     styleClass="btn btn-sm btn-danger"
                                                     onclick="return confirm('Are you sure you want to delete this book?')">
-                                                    <f:ajax execute="@form" render="@form" />
+                                                    <f:ajax execute="@form" render="@form :globalMessages" />
                                                 </h:commandButton>
                                             </td>
                                         </tr>
@@ -135,11 +136,11 @@
                         <div class="pagination-controls">
                             <h:commandButton value="← Previous" action="#{bookBean.previousPage}"
                                 disabled="#{not bookBean.hasPreviousPage()}" styleClass="btn btn-sm btn-ghost">
-                                <f:ajax execute="@form" render="bookTable pagination" />
+                                <f:ajax execute="@form" render="bookTable pagination :globalMessages" />
                             </h:commandButton>
                             <h:commandButton value="Next →" action="#{bookBean.nextPage}"
                                 disabled="#{not bookBean.hasNextPage()}" styleClass="btn btn-sm btn-ghost">
-                                <f:ajax execute="@form" render="bookTable pagination" />
+                                <f:ajax execute="@form" render="bookTable pagination :globalMessages" />
                             </h:commandButton>
                         </div>
                     </div>

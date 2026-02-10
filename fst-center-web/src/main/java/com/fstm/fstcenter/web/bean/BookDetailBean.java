@@ -108,6 +108,8 @@ public class BookDetailBean implements Serializable {
     public void showAllCopies() {
         copyStatusFilter = null;
         loadCopies();
+        addMessage(FacesMessage.SEVERITY_INFO, "Filter Applied", 
+                "Showing all " + copies.size() + " cop" + (copies.size() == 1 ? "y" : "ies") + ".");
     }
 
     /**
@@ -116,6 +118,8 @@ public class BookDetailBean implements Serializable {
     public void showAvailableCopies() {
         copyStatusFilter = BookCopyFilterDTO.CopyStatus.AVAILABLE;
         loadCopies();
+        addMessage(FacesMessage.SEVERITY_INFO, "Filter Applied", 
+                "Showing " + copies.size() + " available cop" + (copies.size() == 1 ? "y" : "ies") + ".");
     }
 
     /**
@@ -124,6 +128,8 @@ public class BookDetailBean implements Serializable {
     public void showLoanedCopies() {
         copyStatusFilter = BookCopyFilterDTO.CopyStatus.LOANED;
         loadCopies();
+        addMessage(FacesMessage.SEVERITY_INFO, "Filter Applied", 
+                "Showing " + copies.size() + " loaned cop" + (copies.size() == 1 ? "y" : "ies") + ".");
     }
 
     /**
@@ -140,11 +146,12 @@ public class BookDetailBean implements Serializable {
             AddBookCopyDTO dto = new AddBookCopyDTO(bookId, copiesToAdd);
             bookCopyService.addCopies(dto);
             
+            int addedCount = copiesToAdd;
             copiesToAdd = 1;
             loadCopies();
             loadBook(); // Refresh copy counts
             addMessage(FacesMessage.SEVERITY_INFO, "Success", 
-                    copiesToAdd + " copies added successfully.");
+                    addedCount + " cop" + (addedCount == 1 ? "y" : "ies") + " added successfully.");
         } catch (IllegalArgumentException e) {
             addMessage(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage());
         }

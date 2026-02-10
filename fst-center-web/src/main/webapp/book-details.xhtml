@@ -65,7 +65,7 @@
                         </h:inputText>
                         <h:commandButton value="Add Copies" action="#{bookDetailBean.addCopies}"
                             styleClass="btn btn-primary">
-                            <f:ajax execute="@form" render="@form copiesSection" />
+                            <f:ajax execute="@form" render="@form copiesSection :globalMessages" />
                         </h:commandButton>
                     </div>
                 </div>
@@ -78,15 +78,15 @@
                             <div class="d-flex gap-1">
                                 <h:commandButton value="All" action="#{bookDetailBean.showAllCopies}"
                                     styleClass="btn btn-sm btn-secondary">
-                                    <f:ajax execute="@form" render="copiesSection" />
+                                    <f:ajax execute="@form" render="copiesSection :globalMessages" />
                                 </h:commandButton>
                                 <h:commandButton value="Available" action="#{bookDetailBean.showAvailableCopies}"
                                     styleClass="btn btn-sm btn-success">
-                                    <f:ajax execute="@form" render="copiesSection" />
+                                    <f:ajax execute="@form" render="copiesSection :globalMessages" />
                                 </h:commandButton>
                                 <h:commandButton value="Loaned" action="#{bookDetailBean.showLoanedCopies}"
                                     styleClass="btn btn-sm btn-warning">
-                                    <f:ajax execute="@form" render="copiesSection" />
+                                    <f:ajax execute="@form" render="copiesSection :globalMessages" />
                                 </h:commandButton>
                             </div>
                         </div>

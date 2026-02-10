@@ -76,6 +76,7 @@ public class MemberBean implements Serializable {
         hasActiveLoans = null;
         currentPage = 0;
         search();
+        addMessage(FacesMessage.SEVERITY_INFO, "Filters Reset", "Showing all members.");
     }
 
     /**
@@ -191,6 +192,8 @@ public class MemberBean implements Serializable {
         hasActiveLoans = true;
         currentPage = 0;
         search();
+        addMessage(FacesMessage.SEVERITY_INFO, "Filter Applied", 
+                "Showing " + totalCount + " member(s) with active loans.");
     }
 
     /**
