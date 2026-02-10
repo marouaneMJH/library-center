@@ -172,39 +172,59 @@ public class LoanRepositoryImpl implements LoanRepository {
     /**
      * Build Criteria predicates from filter.
      */
-    private List<Predicate> buildPredicates(CriteriaBuilder cb, Root<Loan> loan,
-                                             Join<Loan, Member> memberJoin,
-                                             Join<BookCopy, Book> bookJoin,
-                                             LoanFilterDTO filter) {
+    private List<Predicate> buildPredicates(CriteriaBuilder cb,
+                                            Root<Loan> loan,
+                                            Join<Loan, Member> memberJoin,
+                                            Join<BookCopy, Book> bookJoin,
+                                            LoanFilterDTO filter) {
+
         List<Predicate> predicates = new ArrayList<>();
 
-        // Filter by member ID
-        if (filter.getMemberId() != null) {
-            predicates.add(cb.equal(memberJoin.get("id"), filter.getMemberId()));
+        boolean useKeyword = filter.getKeyword() != null && !filter.getKeyword().isBlank();
+
+        // Global keyword search (member OR book)
+        if (useKeyword) {
+            String pattern = "%" + filter.getKeyword().toLowerCase() + "%";
+
+            Predicate keywordPredicate = cb.or(
+                    cb.like(cb.lower(memberJoin.get("fullName")), pattern),
+                    cb.like(cb.lower(bookJoin.get("title")), pattern)
+            );
+
+            predicates.add(keywordPredicate);
         }
 
-        // Filter by member name
-        if (filter.getMemberName() != null && !filter.getMemberName().isBlank()) {
-            predicates.add(cb.like(
-                    cb.lower(memberJoin.get("fullName")),
-                    "%" + filter.getMemberName().toLowerCase() + "%"
-            ));
+        // Structured filters (only if keyword not used)
+        if (!useKeyword) {
+
+            // Filter by member ID
+            if (filter.getMemberId() != null) {
+                predicates.add(cb.equal(memberJoin.get("id"), filter.getMemberId()));
+            }
+
+            // Filter by member name
+            if (filter.getMemberName() != null && !filter.getMemberName().isBlank()) {
+                predicates.add(cb.like(
+                        cb.lower(memberJoin.get("fullName")),
+                        "%" + filter.getMemberName().toLowerCase() + "%"
+                ));
+            }
+
+            // Filter by book ID
+            if (filter.getBookId() != null) {
+                predicates.add(cb.equal(bookJoin.get("id"), filter.getBookId()));
+            }
+
+            // Filter by book title
+            if (filter.getBookTitle() != null && !filter.getBookTitle().isBlank()) {
+                predicates.add(cb.like(
+                        cb.lower(bookJoin.get("title")),
+                        "%" + filter.getBookTitle().toLowerCase() + "%"
+                ));
+            }
         }
 
-        // Filter by book ID
-        if (filter.getBookId() != null) {
-            predicates.add(cb.equal(bookJoin.get("id"), filter.getBookId()));
-        }
-
-        // Filter by book title
-        if (filter.getBookTitle() != null && !filter.getBookTitle().isBlank()) {
-            predicates.add(cb.like(
-                    cb.lower(bookJoin.get("title")),
-                    "%" + filter.getBookTitle().toLowerCase() + "%"
-            ));
-        }
-
-        // Filter by status
+        // Status filter
         switch (filter.getStatus()) {
             case ACTIVE:
                 predicates.add(cb.isNull(loan.get("returnDate")));
@@ -218,24 +238,37 @@ public class LoanRepositoryImpl implements LoanRepository {
                 break;
             case ALL:
             default:
-                // No status filter
                 break;
         }
 
-        // Filter by loan date range
+        // Loan date range
         if (filter.getLoanDateFrom() != null) {
-            predicates.add(cb.greaterThanOrEqualTo(loan.get("loanDate"), filter.getLoanDateFrom()));
-        }
-        if (filter.getLoanDateTo() != null) {
-            predicates.add(cb.lessThanOrEqualTo(loan.get("loanDate"), filter.getLoanDateTo()));
+            predicates.add(cb.greaterThanOrEqualTo(
+                    loan.get("loanDate"),
+                    filter.getLoanDateFrom()
+            ));
         }
 
-        // Filter by due date range
-        if (filter.getDueDateFrom() != null) {
-            predicates.add(cb.greaterThanOrEqualTo(loan.get("dueDate"), filter.getDueDateFrom()));
+        if (filter.getLoanDateTo() != null) {
+            predicates.add(cb.lessThanOrEqualTo(
+                    loan.get("loanDate"),
+                    filter.getLoanDateTo()
+            ));
         }
+
+        // Due date range
+        if (filter.getDueDateFrom() != null) {
+            predicates.add(cb.greaterThanOrEqualTo(
+                    loan.get("dueDate"),
+                    filter.getDueDateFrom()
+            ));
+        }
+
         if (filter.getDueDateTo() != null) {
-            predicates.add(cb.lessThanOrEqualTo(loan.get("dueDate"), filter.getDueDateTo()));
+            predicates.add(cb.lessThanOrEqualTo(
+                    loan.get("dueDate"),
+                    filter.getDueDateTo()
+            ));
         }
 
         return predicates;

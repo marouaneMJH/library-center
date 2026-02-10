@@ -13,6 +13,7 @@ import com.fstm.fstcenter.application.service.MemberService;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -45,8 +46,7 @@ public class LoanBean implements Serializable {
 
     // Filter state
     private LoanFilterDTO.LoanStatus loanStatusFilter = LoanFilterDTO.LoanStatus.ALL;
-    private String memberNameFilter;
-    private String bookTitleFilter;
+    private String keyword;
     private int currentPage = 0;
     private long totalCount;
 
@@ -58,6 +58,8 @@ public class LoanBean implements Serializable {
     private UUID selectedBookCopyId;
     private List<MemberViewDTO> availableMembers = new ArrayList<>();
     private List<BookViewDTO> availableBooks = new ArrayList<>();
+
+
 
     @PostConstruct
     public void init() {
@@ -75,6 +77,13 @@ public class LoanBean implements Serializable {
     }
 
     /**
+     * Search loans (Ajax listener version).
+     */
+    public void search(AjaxBehaviorEvent event) {
+        search();
+    }
+
+    /**
      * Load form data (members and books for selection).
      */
     private void loadFormData() {
@@ -87,8 +96,6 @@ public class LoanBean implements Serializable {
      */
     public void resetFilters() {
         loanStatusFilter = LoanFilterDTO.LoanStatus.ALL;
-        memberNameFilter = null;
-        bookTitleFilter = null;
         currentPage = 0;
         search();
         addMessage(FacesMessage.SEVERITY_INFO, "Filters Reset", "Showing all loans.");
@@ -243,10 +250,9 @@ public class LoanBean implements Serializable {
     private LoanFilterDTO buildFilter() {
         LoanFilterDTO filter = new LoanFilterDTO();
         filter.setStatus(loanStatusFilter);
-        filter.setMemberName(memberNameFilter);
-        filter.setBookTitle(bookTitleFilter);
         filter.setPage(currentPage);
         filter.setPageSize(PAGE_SIZE);
+        filter.setKeyword(keyword);
         return filter;
     }
 
@@ -270,21 +276,15 @@ public class LoanBean implements Serializable {
         this.loanStatusFilter = loanStatusFilter;
     }
 
-    public String getMemberNameFilter() {
-        return memberNameFilter;
+
+    public String getKeyword() {
+        return keyword;
     }
 
-    public void setMemberNameFilter(String memberNameFilter) {
-        this.memberNameFilter = memberNameFilter;
+    public void setKeyword(String keyword) {
+        this.keyword = keyword;
     }
 
-    public String getBookTitleFilter() {
-        return bookTitleFilter;
-    }
-
-    public void setBookTitleFilter(String bookTitleFilter) {
-        this.bookTitleFilter = bookTitleFilter;
-    }
 
     public List<LoanViewDTO> getLoans() {
         return loans;

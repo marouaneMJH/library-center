@@ -34,6 +34,10 @@ public class LoanFilterDTO implements Serializable {
     private int page = 0;
     private int pageSize = 20;
 
+    private String keyword;
+
+
+
     public LoanFilterDTO() {
     }
 
@@ -83,7 +87,8 @@ public class LoanFilterDTO implements Serializable {
                 && bookId == null && isBlank(bookTitle)
                 && status == LoanStatus.ALL
                 && loanDateFrom == null && loanDateTo == null
-                && dueDateFrom == null && dueDateTo == null;
+                && dueDateFrom == null && dueDateTo == null
+                && isBlank(bookTitle);
     }
 
     private boolean isBlank(String s) {
@@ -134,6 +139,11 @@ public class LoanFilterDTO implements Serializable {
         return loanDateFrom;
     }
 
+    public String getKeyword()
+    {
+        return keyword;
+    }
+
     public void setLoanDateFrom(LocalDate loanDateFrom) {
         this.loanDateFrom = loanDateFrom;
     }
@@ -182,6 +192,11 @@ public class LoanFilterDTO implements Serializable {
         return page * pageSize;
     }
 
+
+    public void setKeyword(String keyword) {
+        this.keyword = keyword;
+    }
+    
     public void reset() {
         this.memberId = null;
         this.memberName = null;

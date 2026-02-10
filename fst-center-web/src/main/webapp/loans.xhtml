@@ -35,9 +35,9 @@
 
             <!-- Search Bar -->
             <div class="filter-bar">
-                <h:inputText value="#{loanBean.memberNameFilter}" styleClass="form-control"
+                <h:inputText value="#{loanBean.keyword}" styleClass="form-control"
                     placeholder="Search by member or book title...">
-                    <f:ajax event="keyup" render="loanTable pagination :globalMessages" listener="#{loanBean.search}"
+                    <f:ajax event="keyup" execute="@this" render="loanTable pagination :globalMessages" listener="#{loanBean.search}"
                         delay="300" />
                 </h:inputText>
             </div>
